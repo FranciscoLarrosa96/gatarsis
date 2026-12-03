@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { PUBLIC_API_BASE_URL } from '../../shop/core/commerce.models';
 import {
   AdoptableCat,
-  AdoptionApplicationRequest,
+  AdoptionApplicationV2,
   AdoptionApplicationResponse,
 } from './adoption.models';
 
@@ -17,7 +17,7 @@ export class AdoptionApiService {
     return this.http.get<AdoptableCat[]>(`${PUBLIC_API_BASE_URL}/adoptions/cats`);
   }
 
-  submit(application: AdoptionApplicationRequest): Observable<AdoptionApplicationResponse> {
+  submit(application: AdoptionApplicationV2): Observable<AdoptionApplicationResponse> {
     return this.http.post<AdoptionApplicationResponse>(
       `${PUBLIC_API_BASE_URL}/adoptions/applications`,
       application,

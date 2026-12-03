@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { PUBLIC_API_BASE_URL } from '../../shop/core/commerce.models';
 import { AdoptionApiService } from './adoption-api.service';
-import { AdoptableCat, AdoptionApplicationRequest } from './adoption.models';
+import { AdoptableCat, AdoptionApplicationV2 } from './adoption.models';
 
 describe('AdoptionApiService', () => {
   it('gets the public adoptable cats collection', () => {
@@ -38,28 +38,12 @@ describe('AdoptionApiService', () => {
     });
     const service = TestBed.inject(AdoptionApiService);
     const http = TestBed.inject(HttpTestingController);
-    const application: AdoptionApplicationRequest = {
+    const application: AdoptionApplicationV2 = {
+      adoptableCatId: '58c76368-4888-456f-8d1d-172168ec30ac',
       applicant: { fullName: 'Ana Pérez', email: 'ana@example.com', phone: '2494000000' },
-      home: {
-        hasOtherPets: false,
-        householdAgrees: true,
-        housingType: 'owned',
-        trustedCaregiver: true,
-      },
-      adaptation: { willingToSupportAdaptation: true },
-      care: {
-        hasStableIncome: true,
-        canCoverVetEmergency: true,
-        previousPetsDeathContext: 'No tuve mascotas anteriormente.',
-      },
-      safety: { homeSafetyStatus: 'protected' },
-      commitments: {
-        acceptsMandatoryNeutering: true,
-        commitsNeuteringProof: true,
-        acceptsFollowUp: true,
-        acceptsResponsibleReturnClause: true,
-        acceptsLongTermCommitment: true,
-      },
+      submissionId: 'acff8a76-3054-4d44-9dbf-131024fc1864',
+      conditionsVersion: '2026-12',
+      answers: { age: '31' },
       website: '',
     };
 

@@ -1,14 +1,13 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import {
   Field,
   FormField,
   FormRoot,
-  applyWhen,
   email,
   form,
   maxLength,
   required,
-  requiredError,
   schema,
   validate,
 } from '@angular/forms/signals';
@@ -29,146 +28,63 @@ import {
 } from '../../core/adoption-display.utils';
 import {
   AdoptableCat,
-  AdoptionApplicationRequest,
-  HomeSafetyStatus,
-  HousingType,
-  YesNo,
+  AdoptionApplicationV2,
 } from '../../core/adoption.models';
 
+import {
+  ADOPTION_QUESTIONS,
+  ADOPTION_STEP_LABELS,
+  ADOPTION_STEPS,
+  ADOPTION_TERMS_VERSION,
+  AdoptionAnswers,
+  AdoptionQuestion,
+  answerError,
+  answerLabel,
+  collectAnswers,
+} from '../../core/adoption-questionnaire';
+import { adoptionConditions } from './adoption-conditions';
+
 interface AdoptionFormModel {
-  applicant: {
-    fullName: string;
-    email: string;
-    phone: string;
-  };
-  home: {
-    hasOtherPets: YesNo | '';
-    hasRegularVet: YesNo | '';
-    regularVetName: string;
-    vaccinationsUpToDate: YesNo | '';
-    petsNeutered: YesNo | '';
-    petsFivFelvTestStatus: YesNo | 'not_applicable' | '';
-    petsDescription: string;
-    householdAgrees: YesNo | '';
-    housingType: HousingType | '';
-    rentalAllowsPets: YesNo | '';
-    trustedCaregiver: YesNo | '';
-  };
-  adaptation: {
-    willingToSupportAdaptation: YesNo | '';
-  };
-  care: {
-    hasStableIncome: YesNo | '';
-    canCoverVetEmergency: YesNo | '';
-    previousPetsDeathContext: string;
-  };
-  safety: {
-    homeSafetyStatus: HomeSafetyStatus | '';
-    acceptsMandatoryNeutering: YesNo | '';
-    commitsNeuteringProof: YesNo | '';
-    acceptsFollowUp: YesNo | '';
-  };
-  commitment: {
-    acceptsResponsibleReturnClause: boolean;
-    acceptsLongTermCommitment: boolean;
-  };
+  applicant: AdoptionApplicationV2['applicant'];
+  answers: AdoptionAnswers;
   website: string;
 }
 
 function initialAdoptionModel(): AdoptionFormModel {
   return {
     applicant: { fullName: '', email: '', phone: '' },
-    home: {
-      hasOtherPets: '',
-      hasRegularVet: '',
-      regularVetName: '',
-      vaccinationsUpToDate: '',
-      petsNeutered: '',
-      petsFivFelvTestStatus: '',
-      petsDescription: '',
-      householdAgrees: '',
-      housingType: '',
-      rentalAllowsPets: '',
-      trustedCaregiver: '',
-    },
-    adaptation: { willingToSupportAdaptation: '' },
-    care: { hasStableIncome: '', canCoverVetEmergency: '', previousPetsDeathContext: '' },
-    safety: {
-      homeSafetyStatus: '',
-      acceptsMandatoryNeutering: '',
-      commitsNeuteringProof: '',
-      acceptsFollowUp: '',
-    },
-    commitment: { acceptsResponsibleReturnClause: false, acceptsLongTermCommitment: false },
+    answers: Object.fromEntries(
+      ADOPTION_QUESTIONS.map((question) => [question.key, question.kind === 'multiple' ? [] : '']),
+    ),
     website: '',
   };
 }
 
-const nonBlank = (value: string) => (value.trim().length === 0 ? requiredError() : undefined);
-const isAccepted = (value: boolean) => (value ? undefined : requiredError());
-
 const adoptionSchema = schema<AdoptionFormModel>((p) => {
   required(p.applicant.fullName);
-  validate(p.applicant.fullName, (ctx) => nonBlank(ctx.value()));
   maxLength(p.applicant.fullName, 100);
+  validate(p.applicant.fullName, ({ value }) =>
+    value().trim().length < 2 ? { kind: 'name', message: 'Ingresá tu nombre y apellido.' } : undefined,
+  );
 
   required(p.applicant.email);
   email(p.applicant.email);
   maxLength(p.applicant.email, 160);
 
   required(p.applicant.phone);
-  validate(p.applicant.phone, (ctx) => nonBlank(ctx.value()));
-  maxLength(p.applicant.phone, 40);
-
-  required(p.home.hasOtherPets);
-  applyWhen(
-    p.home,
-    (ctx) => ctx.value().hasOtherPets === 'yes',
-    (home) => {
-      required(home.hasRegularVet);
-      required(home.vaccinationsUpToDate);
-      required(home.petsNeutered);
-      required(home.petsFivFelvTestStatus);
-      required(home.petsDescription);
-      validate(home.petsDescription, (ctx) => nonBlank(ctx.value()));
-      maxLength(home.petsDescription, 1000);
-    },
+  validate(p.applicant.phone, ({ value }) =>
+    !/^(?=(?:\D*\d){6})[0-9 +()\-]{6,40}$/.test(value().trim())
+      ? { kind: 'phone', message: 'Ingresá un teléfono válido.' }
+      : undefined,
   );
-  required(p.home.householdAgrees);
-  applyWhen(
-    p.home,
-    (ctx) => ctx.value().hasOtherPets === 'yes' && ctx.value().hasRegularVet === 'yes',
-    (home) => {
-      required(home.regularVetName);
-      validate(home.regularVetName, (ctx) => nonBlank(ctx.value()));
-      maxLength(home.regularVetName, 160);
-    },
-  );
-  required(p.home.housingType);
-  applyWhen(
-    p.home,
-    (ctx) => ctx.value().housingType === 'rented',
-    (home) => {
-      required(home.rentalAllowsPets);
-    },
-  );
-  required(p.home.trustedCaregiver);
 
-  required(p.adaptation.willingToSupportAdaptation);
-
-  required(p.care.hasStableIncome);
-  required(p.care.canCoverVetEmergency);
-  required(p.care.previousPetsDeathContext);
-  validate(p.care.previousPetsDeathContext, (ctx) => nonBlank(ctx.value()));
-  maxLength(p.care.previousPetsDeathContext, 1000);
-
-  required(p.safety.homeSafetyStatus);
-  required(p.safety.acceptsMandatoryNeutering);
-  required(p.safety.commitsNeuteringProof);
-  required(p.safety.acceptsFollowUp);
-
-  validate(p.commitment.acceptsResponsibleReturnClause, (ctx) => isAccepted(ctx.value()));
-  validate(p.commitment.acceptsLongTermCommitment, (ctx) => isAccepted(ctx.value()));
+  for (const question of ADOPTION_QUESTIONS) {
+    validate(p.answers[question.key], ({ value, valueOf }) => {
+      if (question.when && !question.when(valueOf(p.answers))) return undefined;
+      const message = answerError(question, value());
+      return message ? { kind: 'answer', message } : undefined;
+    });
+  }
 });
 
 @Component({
@@ -184,7 +100,7 @@ const adoptionSchema = schema<AdoptionFormModel>((p) => {
     RevealOnScrollDirective,
   ],
   templateUrl: './adoptions-page.component.html',
-  styleUrls: ['./adoptions-page.component.css', './adoptions-motion.css'],
+  styleUrls: ['./adoptions-page.component.css', './adoptions-hero.css', './adoptions-motion.css'],
 })
 export class AdoptionsPageComponent implements OnInit {
   private readonly api = inject(AdoptionApiService);
@@ -203,26 +119,48 @@ export class AdoptionsPageComponent implements OnInit {
   readonly canApply = computed(() =>
     !this.catsLoading() && !this.catsError() && this.adoptableCats().some((cat) => cat.status === 'AVAILABLE'),
   );
+  readonly availableCatsCount = computed(
+    () => this.adoptableCats().filter((cat) => cat.status === 'AVAILABLE').length,
+  );
+
+  readonly availableSelectedCat = computed(() => {
+    const selected = this.selectedCat();
+    if (!selected || !this.canApply()) return null;
+    return this.adoptableCats().find((cat) => cat.id === selected.id && cat.status === 'AVAILABLE') ?? null;
+  });
 
   private readonly model = signal<AdoptionFormModel>(initialAdoptionModel());
   readonly form = form(this.model, adoptionSchema, {
     submission: {
       action: async () => {
-        const selected = this.selectedCat();
-        if (!this.canApply() || (selected && !this.adoptableCats().some((cat) => cat.id === selected.id && cat.status === 'AVAILABLE'))) {
-          this.submitError.set('Por ahora no hay michis disponibles para esta solicitud. Revisá el listado antes de continuar.');
+        if (this.submitting() || this.submitted()) return;
+        if (!this.reviewing()) {
+          this.nextStep();
+          return;
+        }
+        const selected = this.availableSelectedCat();
+        if (!selected) {
+          this.submitError.set('Elegí un michi disponible para enviar la solicitud.');
           return;
         }
         this.submitting.set(true);
         this.submitError.set(null);
         try {
-          await firstValueFrom(this.api.submit(this.toRequest()));
+          await firstValueFrom(this.api.submit(this.toRequest(selected.id)));
           this.form().reset(initialAdoptionModel());
+          this.attemptedSteps.set([]);
+          this.lastSubmission = undefined;
           this.currentStep.set(1);
           this.reviewing.set(false);
           this.submitted.set(true);
           this.scrollToQuestionnaire();
-        } catch {
+        } catch (error) {
+          if (error instanceof HttpErrorResponse &&
+              (error.error?.code === 'ADOPTABLE_CAT_UNAVAILABLE' || error.error?.code === 'ADOPTABLE_CAT_NOT_FOUND')) {
+            this.loadAdoptableCats();
+            this.scrollToCats();
+            return;
+          }
           this.submitError.set(
             'No pudimos enviar tu solicitud en este momento. Tus respuestas siguen en pantalla para que puedas volver a intentar.',
           );
@@ -231,10 +169,19 @@ export class AdoptionsPageComponent implements OnInit {
         }
       },
       onInvalid: () => {
-        const invalidStep = this.stepStates().findIndex((state) => state.invalid());
-        this.currentStep.set(Math.max(1, invalidStep + 1));
-        this.reviewing.set(false);
-        this.form().focusBoundControl();
+        if (!this.reviewing()) {
+          this.nextStep();
+          return;
+        }
+        for (let step = 1; step <= this.steps.length; step++) {
+          const invalid = this.firstInvalid(step);
+          if (!invalid) continue;
+          this.currentStep.set(step);
+          this.reviewing.set(false);
+          this.markAttempted(step);
+          this.focusQuestion(invalid);
+          return;
+        }
       },
     },
   });
@@ -267,19 +214,29 @@ export class AdoptionsPageComponent implements OnInit {
   }
 
   selectCat(cat: AdoptableCat): void {
-    if (!this.canApply() || !this.adoptableCats().some((item) => item.id === cat.id && item.status === 'AVAILABLE')) return;
-    this.selectedCat.set(cat);
-    this.scrollToQuestionnaire();
-  }
-
-  chooseWithoutCat(): void {
-    if (!this.canApply()) return;
-    this.selectedCat.set(null);
+    if (this.submitting() || !this.canApply()) return;
+    const available = this.adoptableCats().find((item) => item.id === cat.id && item.status === 'AVAILABLE');
+    if (!available) return;
+    if (this.selectedCat()?.id !== available.id) this.clearCatAnswer();
+    this.selectedCat.set(available);
+    this.submitted.set(false);
     this.scrollToQuestionnaire();
   }
 
   changeCat(): void {
+    if (this.submitting()) return;
+    this.clearCatAnswer();
     this.selectedCat.set(null);
+    this.scrollToCats();
+  }
+
+  private clearCatAnswer(): void {
+    this.form.answers['catMotivation']().reset('');
+    this.reviewing.set(false);
+    this.submitError.set(null);
+  }
+
+  goToCats(): void {
     this.scrollToCats();
   }
 
@@ -291,35 +248,79 @@ export class AdoptionsPageComponent implements OnInit {
     return adoptableCatAgeLabel(birthDate, now);
   }
 
-  get hasOtherPets(): boolean {
-    return this.form.home.hasOtherPets().value() === 'yes';
-  }
-
-  get isRental(): boolean {
-    return this.form.home.housingType().value() === 'rented';
-  }
+  readonly steps = ADOPTION_STEPS;
+  readonly stepLabels = ADOPTION_STEP_LABELS;
+  readonly stepIcons = ['document', 'home', 'spark', 'stethoscope', 'shield', 'heart'] as const;
+  readonly conditions = adoptionConditions;
+  readonly activeQuestions = computed(() => {
+    const answers = this.model().answers;
+    return this.steps.map((step) => step.filter((question) => !question.when || question.when(answers)));
+  });
+  readonly flaggedQuestions = computed(() => {
+    const answers = collectAnswers(this.model().answers);
+    return ADOPTION_QUESTIONS.filter((question) => question.flag?.includes(String(answers[question.key])));
+  });
+  private readonly attemptedSteps = signal<readonly number[]>([]);
+  private lastSubmission?: { fingerprint: string; id: string };
 
   showError(field: Field<unknown>): boolean {
     const state = field();
-    return state.invalid() && (state.touched() || state.dirty());
+    return state.invalid() &&
+      (state.touched() || this.attemptedSteps().includes(this.currentStep()));
+  }
+
+  questionLabel(question: AdoptionQuestion): string {
+    const cat = this.selectedCat();
+    return question.key === 'catMotivation' && cat
+      ? `¿Qué te llevó a elegir particularmente a ${cat.name}?`
+      : question.label;
+  }
+
+  answerText(question: AdoptionQuestion): string {
+    const answer = this.model().answers[question.key];
+    return answer?.length ? answerLabel(question, answer) : 'Sin responder';
+  }
+
+  textField(key: string): Field<string> {
+    return this.form.answers[key] as Field<string>;
+  }
+
+  isSelected(key: string, option: string): boolean {
+    const answer = this.model().answers[key];
+    return Array.isArray(answer) && answer.includes(option);
+  }
+
+  toggleOption(key: string, option: string, checked: boolean): void {
+    const field = this.form.answers[key]();
+    const current = field.value();
+    const selected = Array.isArray(current) ? current : [];
+    const allowed = option === 'none' ? [] : selected.filter((entry) => entry !== 'none');
+    field.value.set(checked ? [...allowed, option] : selected.filter((entry) => entry !== option));
+    field.markAsTouched();
+  }
+
+  toggleAcceptance(key: string, checked: boolean): void {
+    const field = this.form.answers[key]();
+    field.value.set(checked ? 'yes' : '');
+    field.markAsTouched();
   }
 
   nextStep(): void {
-    const state = this.stepStates()[this.currentStep() - 1];
-    if (state.invalid()) {
-      state.markAsTouched();
-      state.focusBoundControl();
+    const step = this.currentStep();
+    const invalid = this.firstInvalid(step);
+    if (invalid) {
+      this.markAttempted(step);
+      this.focusQuestion(invalid);
       return;
     }
 
     this.submitError.set(null);
-    if (this.currentStep() === 6) {
+    if (step === this.steps.length) {
       this.reviewing.set(true);
-      this.scrollToQuestionnaire();
-      return;
+    } else {
+      this.currentStep.set(step + 1);
     }
-    this.currentStep.update((step) => step + 1);
-    this.scrollToQuestionnaire();
+    this.focusHeading();
   }
 
   previousStep(): void {
@@ -329,109 +330,66 @@ export class AdoptionsPageComponent implements OnInit {
     } else if (this.currentStep() > 1) {
       this.currentStep.update((step) => step - 1);
     }
-    this.scrollToQuestionnaire();
+    this.focusHeading();
   }
 
   editStep(step: number): void {
     this.currentStep.set(step);
     this.reviewing.set(false);
-    this.scrollToQuestionnaire();
+    this.focusHeading();
   }
 
   startAnother(): void {
     this.submitted.set(false);
     this.selectedCat.set(null);
     this.currentStep.set(1);
-    this.scrollToQuestionnaire();
+    this.scrollToCats();
   }
 
-  goToQuestionnaire(): void {
-    if (!this.canApply()) return;
-    this.scrollToQuestionnaire();
+  private firstInvalid(step: number): string | undefined {
+    if (step === 1) {
+      const contact = this.form.applicant;
+      if (contact.fullName().invalid()) return 'full-name';
+      if (contact.email().invalid()) return 'applicant-email';
+      if (contact.phone().invalid()) return 'applicant-phone';
+    }
+    const invalid = this.activeQuestions()[step - 1].find(({ key }) => this.form.answers[key]().invalid());
+    return invalid && `adoption-${invalid.key}`;
   }
 
-  petsTestLabel(value: YesNo | 'not_applicable' | ''): string {
-    return value === 'not_applicable' ? 'No tengo gatos' : this.yesNoLabel(value);
+  private markAttempted(step: number): void {
+    this.attemptedSteps.update((steps) => steps.includes(step) ? steps : [...steps, step]);
   }
 
-  yesNoLabel(value: YesNo | ''): string {
-    return value === 'yes' ? 'Sí' : value === 'no' ? 'No' : 'Sin responder';
+  private focusQuestion(id: string): void {
+    requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      (target?.matches('fieldset') ? target.querySelector('input') : target)?.focus();
+    });
   }
 
-  housingLabel(value: HousingType | ''): string {
-    return { owned: 'Propia', rented: 'Alquilada', other: 'Otra', '': 'Sin responder' }[value];
+  private focusHeading(): void {
+    this.focusQuestion(this.reviewing() ? 'review-title' : 'adoption-step-title');
   }
 
-  safetyLabel(value: HomeSafetyStatus | ''): string {
-    return {
-      protected: 'Sí, ya cuenta con protección',
-      will_install: 'Todavía no, pero me comprometo a instalarla',
-      no: 'No',
-      not_applicable: 'No aplica porque no hay aberturas o balcones de riesgo',
-      '': 'Sin responder',
-    }[value];
-  }
-
-  private stepStates() {
-    return [
-      this.form.applicant(),
-      this.form.home(),
-      this.form.adaptation(),
-      this.form.care(),
-      this.form.safety(),
-      this.form.commitment(),
-    ] as const;
-  }
-
-  private toRequest(): AdoptionApplicationRequest {
-    const value = this.model();
-    const adoptableCatId = this.selectedCat()?.id;
-    return {
-      ...(adoptableCatId ? { adoptableCatId } : {}),
+  private toRequest(adoptableCatId: string): AdoptionApplicationV2 {
+    const { applicant, answers, website } = this.model();
+    const payload = {
+      conditionsVersion: ADOPTION_TERMS_VERSION,
+      adoptableCatId,
       applicant: {
-        fullName: value.applicant.fullName.trim(),
-        email: value.applicant.email.trim().toLowerCase(),
-        phone: value.applicant.phone.trim(),
+        fullName: applicant.fullName.trim().replace(/\s+/g, ' '),
+        email: applicant.email.trim().toLowerCase(),
+        phone: applicant.phone.trim().replace(/\s+/g, ' '),
       },
-      home: {
-        hasOtherPets: value.home.hasOtherPets === 'yes',
-        ...(value.home.hasOtherPets === 'yes'
-          ? {
-              hasRegularVet: value.home.hasRegularVet === 'yes',
-              ...(value.home.hasRegularVet === 'yes'
-                ? { regularVetName: value.home.regularVetName.trim() }
-                : {}),
-              vaccinationsUpToDate: value.home.vaccinationsUpToDate === 'yes',
-              petsNeutered: value.home.petsNeutered === 'yes',
-              petsFivFelvTestStatus: value.home.petsFivFelvTestStatus as YesNo | 'not_applicable',
-              petsDescription: value.home.petsDescription.trim(),
-            }
-          : {}),
-        householdAgrees: value.home.householdAgrees === 'yes',
-        housingType: value.home.housingType as HousingType,
-        ...(value.home.housingType === 'rented'
-          ? { rentalAllowsPets: value.home.rentalAllowsPets === 'yes' }
-          : {}),
-        trustedCaregiver: value.home.trustedCaregiver === 'yes',
-      },
-      adaptation: {
-        willingToSupportAdaptation: value.adaptation.willingToSupportAdaptation === 'yes',
-      },
-      care: {
-        hasStableIncome: value.care.hasStableIncome === 'yes',
-        canCoverVetEmergency: value.care.canCoverVetEmergency === 'yes',
-        previousPetsDeathContext: value.care.previousPetsDeathContext.trim(),
-      },
-      safety: { homeSafetyStatus: value.safety.homeSafetyStatus as HomeSafetyStatus },
-      commitments: {
-        acceptsMandatoryNeutering: value.safety.acceptsMandatoryNeutering === 'yes',
-        commitsNeuteringProof: value.safety.commitsNeuteringProof === 'yes',
-        acceptsFollowUp: value.safety.acceptsFollowUp === 'yes',
-        acceptsResponsibleReturnClause: value.commitment.acceptsResponsibleReturnClause,
-        acceptsLongTermCommitment: value.commitment.acceptsLongTermCommitment,
-      },
-      website: value.website,
+      answers: collectAnswers(answers),
+      website,
     };
+    const fingerprint = JSON.stringify(payload);
+    if (this.lastSubmission?.fingerprint !== fingerprint) {
+      this.lastSubmission = { fingerprint, id: crypto.randomUUID() };
+    }
+    return { ...payload, submissionId: this.lastSubmission.id };
   }
 
   private scrollToQuestionnaire(): void {

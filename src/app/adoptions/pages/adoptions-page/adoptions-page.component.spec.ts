@@ -54,15 +54,18 @@ describe('AdoptionsPageComponent', () => {
     fixture.destroy();
   });
 
-  it('opens the questionnaire in place without navigating to another route', () => {
-    const goToQuestionnaire = vi.spyOn(component, 'goToQuestionnaire');
+  it('takes visitors to the cats and opens the questionnaire only from an available cat card', () => {
+    const goToCats = vi.spyOn(component, 'goToCats');
     const button = fixture.nativeElement.querySelector('.primary-cta') as HTMLButtonElement;
 
-    expect(button.tagName).toBe('BUTTON');
-    expect(button.getAttribute('href')).toBeNull();
+    expect(button.textContent).toContain('Ver michis en adopción');
     button.click();
+    expect(goToCats).toHaveBeenCalledOnce();
+    expect(fixture.nativeElement.querySelector('#adoption-form')).toBeNull();
 
-    expect(goToQuestionnaire).toHaveBeenCalledOnce();
+    (fixture.nativeElement.querySelector('.cat-cta') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#adoption-form')).not.toBeNull();
   });
 
   it('renders public cat cards with sex, calculated age and reserved state', () => {
@@ -94,6 +97,7 @@ describe('AdoptionsPageComponent', () => {
     (fixture.nativeElement.querySelector('.selected-cat button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(component.selectedCat()).toBeNull();
+    expect(fixture.nativeElement.querySelector('#adoption-form')).toBeNull();
   });
 
   it('hides the questionnaire and disables the CTA while the collection is empty or fails', () => {
@@ -104,7 +108,10 @@ describe('AdoptionsPageComponent', () => {
       'Por ahora no tenemos michis',
     );
     expect(fixture.nativeElement.querySelector('#adoption-form')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.primary-cta').disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('.primary-cta')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.hero-status').textContent).toContain(
+      'Hoy no hay michis en adopción',
+    );
 
     component.catsError.set('No pudimos cargar los michis.');
     fixture.detectChanges();
@@ -119,20 +126,52 @@ describe('AdoptionsPageComponent', () => {
     if (state === 'loading') component.catsLoading.set(true);
     if (state === 'error') component.catsError.set('Error');
     expect(component.canApply()).toBe(false);
+    component.reviewing.set(true);
     await submit(component.form);
     http.expectNone(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
     expect(component.submitted()).toBe(false);
-    expect(component.submitError()).toContain('no hay michis disponibles');
+    expect(component.submitError()).toContain('Elegí un michi disponible');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#adoption-form')).toBeNull();
+  });
+
+  it('blocks submission without a selection even when a cat is available', async () => {
+    fillValidForm();
+    component.changeCat();
+    component.reviewing.set(true);
+    await submit(component.form);
+
+    http.expectNone(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
+    expect(component.submitted()).toBe(false);
   });
 
   it('blocks submission if the selected cat is no longer available', async () => {
     fillValidForm();
     component.selectCat(cats[0]);
     component.adoptableCats.set([{ ...cats[0], status: 'RESERVED' }, { ...cats[0], id: 'another-cat' }]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#adoption-form')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('El michi que elegiste ya no está disponible');
+    component.reviewing.set(true);
     await submit(component.form);
     http.expectNone(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
+    expect(component.submitted()).toBe(false);
+  });
+
+  it('refreshes availability if the server rejects the chosen cat as unavailable', async () => {
+    fillValidForm();
+    component.reviewing.set(true);
+    const send = submit(component.form);
+    await fixture.whenStable();
+    http.expectOne(`${PUBLIC_API_BASE_URL}/adoptions/applications`).flush(
+      { code: 'ADOPTABLE_CAT_UNAVAILABLE' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await send;
+    http.expectOne(`${PUBLIC_API_BASE_URL}/adoptions/cats`).flush([cats[1]]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#adoption-form')).toBeNull();
+    expect(component.form.applicant.fullName().value()).toContain('Ana');
     expect(component.submitted()).toBe(false);
   });
 
@@ -145,261 +184,194 @@ describe('AdoptionsPageComponent', () => {
     );
   });
 
-  it('does not advance while the current step is invalid', () => {
+  it('shows a specific age error after attempting to continue and accepts 18', () => {
+    fillValidForm();
+    const age = fixture.nativeElement.querySelector('#adoption-age') as HTMLInputElement;
+    age.value = '17';
+    age.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#adoption-age-error')).toBeNull();
     component.nextStep();
+    fixture.detectChanges();
     expect(component.currentStep()).toBe(1);
-    expect(component.form.applicant().touched()).toBe(true);
-
-    component.form.applicant().value.set({
-      fullName: 'Ana Pérez',
-      email: 'ana@example.com',
-      phone: '2494000000',
-    });
+    expect(fixture.nativeElement.querySelector('#adoption-age-error').textContent).toContain('persona adulta');
+    age.value = '18';
+    age.dispatchEvent(new Event('input'));
     component.nextStep();
     expect(component.currentStep()).toBe(2);
   });
 
-  it('requires the other-pets conditional questions only when the answer is yes', () => {
-    const home = component.form.home;
-    home.hasOtherPets().value.set('yes');
-    expect(home.hasRegularVet().invalid()).toBe(true);
-    expect(home.vaccinationsUpToDate().invalid()).toBe(true);
-    expect(home.petsNeutered().invalid()).toBe(true);
-    expect(home.petsFivFelvTestStatus().invalid()).toBe(true);
-    expect(home.petsDescription().invalid()).toBe(true);
-
-    home.hasOtherPets().value.set('no');
-    expect(home.hasRegularVet().invalid()).toBe(false);
-    expect(home.vaccinationsUpToDate().invalid()).toBe(false);
-    expect(home.petsNeutered().invalid()).toBe(false);
-    expect(home.petsFivFelvTestStatus().invalid()).toBe(false);
-    expect(home.petsDescription().invalid()).toBe(false);
-  });
-
-  it('accepts no cats and validates the pet description', () => {
-    const home = component.form.home;
-    home.hasOtherPets().value.set('yes');
-    home.petsFivFelvTestStatus().value.set('not_applicable');
-    expect(home.petsFivFelvTestStatus().valid()).toBe(true);
-    expect(component.petsTestLabel('not_applicable')).toBe('No tengo gatos');
-    home.petsDescription().value.set('   ');
-    expect(home.petsDescription().invalid()).toBe(true);
-    home.petsDescription().value.set('x'.repeat(1001));
-    expect(home.petsDescription().invalid()).toBe(true);
-    home.petsDescription().value.set('Mi perro tiene cinco años.');
-    expect(home.petsDescription().valid()).toBe(true);
-  });
-
-  it('omits pet-specific answers when the applicant has no pets', async () => {
+  it('binds radio choices and activates the relevant questions for each species', () => {
     fillValidForm();
-    component.form.home.hasOtherPets().value.set('no');
-    component.reviewing.set(true);
-    const done = submit(component.form);
-    await fixture.whenStable();
-    const request = http.expectOne(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
-    expect(request.request.body.home.petsFivFelvTestStatus).toBeUndefined();
-    expect(request.request.body.home.petsDescription).toBeUndefined();
-    request.flush({ success: true });
-    await done;
+    component.currentStep.set(2);
+    fixture.detectChanges();
+    const yes = fixture.nativeElement.querySelector('#adoption-hasOtherPets input[value=yes]') as HTMLInputElement;
+    yes.click();
+    fixture.detectChanges();
+    expect(answer('hasOtherPets').value()).toBe('yes');
+    const species = fixture.nativeElement.querySelectorAll('#adoption-petSpecies input');
+    species[1].click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#adoption-dogVaccination')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#adoption-catVaccination')).toBeNull();
+    species[0].click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#adoption-catVaccination')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#adoption-petsFivFelvTestStatus')).not.toBeNull();
+    expect(answer('regularVetName').invalid()).toBe(false);
+    answer('hasRegularVet').value.set('yes');
+    expect(answer('regularVetName').invalid()).toBe(true);
+    answer('hasOtherPets').value.set('no');
+    expect(answer('regularVetName').invalid()).toBe(false);
   });
 
-  it('requires a nonblank vet name only when the applicant has pets and a regular vet', () => {
-    const home = component.form.home;
-    home.hasOtherPets().value.set('yes');
-    home.hasRegularVet().value.set('yes');
-    expect(home.regularVetName().invalid()).toBe(true);
-    home.regularVetName().value.set('   ');
-    expect(home.regularVetName().invalid()).toBe(true);
-    home.regularVetName().value.set('x'.repeat(161));
-    expect(home.regularVetName().invalid()).toBe(true);
-    home.regularVetName().value.set('Veterinaria Centro');
-    expect(home.regularVetName().valid()).toBe(true);
-    home.regularVetName().value.set('');
-    home.hasRegularVet().value.set('no');
-    expect(home.regularVetName().valid()).toBe(true);
-    home.hasRegularVet().value.set('yes');
-    home.hasOtherPets().value.set('no');
-    expect(home.regularVetName().valid()).toBe(true);
-  });
-
-  it('omits the vet name when the applicant has no regular vet', async () => {
+  it('preserves active answers when navigating and validates rental and children details conditionally', () => {
     fillValidForm();
-    component.form.home.hasRegularVet().value.set('no');
-    component.reviewing.set(true);
-    const done = submit(component.form);
-    await fixture.whenStable();
-    const request = http.expectOne(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
-    expect(request.request.body.home.regularVetName).toBeUndefined();
-    request.flush({ success: true });
-    await done;
+    component.nextStep();
+    answer('housingType').value.set('rented');
+    answer('hasChildren').value.set('yes');
+    component.nextStep();
+    expect(component.currentStep()).toBe(2);
+    expect(answer('rentalAllowsPets').invalid()).toBe(true);
+    expect(answer('childrenAges').invalid()).toBe(true);
+    answer('rentalAllowsPets').value.set('unknown');
+    answer('childrenAges').value.set('8 y 12 años');
+    component.nextStep();
+    expect(component.currentStep()).toBe(3);
+    component.previousStep();
+    expect(answer('childrenAges').value()).toBe('8 y 12 años');
+    answer('hasChildren').value.set('no');
+    answer('housingType').value.set('owned');
+    expect(answer('childrenAges').valid()).toBe(true);
   });
 
-  it('requires rental permission only for rented homes', () => {
-    const home = component.form.home;
-    home.housingType().value.set('rented');
-    expect(home.rentalAllowsPets().invalid()).toBe(true);
-
-    home.housingType().value.set('owned');
-    expect(home.rentalAllowsPets().invalid()).toBe(false);
-  });
-
-  it('does not submit when required commitments are missing', async () => {
+  it('validates exterior details and keeps the none checkbox exclusive', () => {
     fillValidForm();
-    component.form.commitment.acceptsLongTermCommitment().value.set(false);
-    component.reviewing.set(true);
-    await submit(component.form);
-    expect(component.reviewing()).toBe(false);
+    component.currentStep.set(5);
+    answer('exteriorAccess').value.set('free');
+    expect(answer('exteriorSafetyContext').invalid()).toBe(true);
+    answer('exteriorSafetyContext').value.set('Patio abierto.');
+    component.toggleOption('homeSpaces', 'none', true);
+    expect(answer('homeSpaces').value()).toEqual(['none']);
+    component.toggleOption('homeSpaces', 'balcony', true);
+    expect(answer('homeSpaces').value()).toEqual(['balcony']);
+    component.nextStep();
     expect(component.currentStep()).toBe(6);
-    http.expectNone(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
+    expect(component.flaggedQuestions().map(({ key }) => key)).toContain('exteriorAccess');
   });
 
-  it('rejects submission when any visible question is unanswered', async () => {
-    const fields = [
-      component.form.applicant.fullName,
-      component.form.applicant.email,
-      component.form.applicant.phone,
-      component.form.home.hasOtherPets,
-      component.form.home.hasRegularVet,
-      component.form.home.regularVetName,
-      component.form.home.vaccinationsUpToDate,
-      component.form.home.petsNeutered,
-      component.form.home.petsFivFelvTestStatus,
-      component.form.home.petsDescription,
-      component.form.home.householdAgrees,
-      component.form.home.housingType,
-      component.form.home.rentalAllowsPets,
-      component.form.home.trustedCaregiver,
-      component.form.adaptation.willingToSupportAdaptation,
-      component.form.care.hasStableIncome,
-      component.form.care.canCoverVetEmergency,
-      component.form.care.previousPetsDeathContext,
-      component.form.safety.homeSafetyStatus,
-      component.form.safety.acceptsMandatoryNeutering,
-      component.form.safety.commitsNeuteringProof,
-      component.form.safety.acceptsFollowUp,
-    ];
-
-    for (const field of fields) {
-      fillValidForm();
-      field().value.set('');
-      component.reviewing.set(true);
-      await submit(component.form);
-
-      expect(field().invalid()).toBe(true);
+  it('requires all three acknowledgements before opening review', () => {
+    fillValidForm();
+    component.currentStep.set(6);
+    for (const key of ['acceptsTerms', 'acceptsLongTerm', 'attestsAccuracy']) {
+      answer(key).value.set('');
+      component.nextStep();
       expect(component.reviewing()).toBe(false);
-      http.expectNone(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
+      answer(key).value.set('yes');
     }
+    component.nextStep();
+    expect(component.reviewing()).toBe(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.review-grid article')).toHaveLength(6);
   });
 
-  it('rejects a whitespace-only answer about previous pets', async () => {
+  it('posts the active answers with the chosen cat and blocks a concurrent submission', async () => {
     fillValidForm();
-    component.form.care.previousPetsDeathContext().value.set('   ');
-    await submit(component.form);
-
-    expect(component.form.care.previousPetsDeathContext().invalid()).toBe(true);
-    http.expectNone(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
-  });
-
-  it('submits a trimmed whitelist payload and never persists PII in browser storage', async () => {
-    fillValidForm();
+    component.selectCat(cats[0]);
     component.reviewing.set(true);
+    answer('petSpecies').value.set(['cat']);
+    answer('rentalAllowsPets').value.set('yes');
+    answer('exteriorSafetyContext').value.set('No está activo.');
     const done = submit(component.form);
+    const duplicate = submit(component.form);
     await fixture.whenStable();
-
     const request = http.expectOne(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
     expect(request.request.body.applicant).toEqual({
-      fullName: 'Ana Pérez',
-      email: 'ana@example.com',
-      phone: '+54 249 4000000',
+      fullName: 'Ana Pérez', email: 'ana@example.com', phone: '+54 249 4000000',
     });
-    expect(request.request.body.home.hasOtherPets).toBe(true);
-    expect(request.request.body.home.hasRegularVet).toBe(true);
-    expect(request.request.body.home.regularVetName).toBe('Veterinaria Centro');
-    expect(request.request.body.home.petsFivFelvTestStatus).toBe('yes');
-    expect(request.request.body.home.petsDescription).toBe('Luna es tranquila y tiene tres años.');
-    expect(request.request.body.adoptableCatId).toBeUndefined();
-    expect(request.request.body.to).toBeUndefined();
-    expect(request.request.body.recipient).toBeUndefined();
-    expect(request.request.body.html).toBeUndefined();
+    expect(request.request.body.adoptableCatId).toBe('cat-bianca');
+    expect(request.request.body.answers).toMatchObject({ age: '31', acceptsTerms: 'yes' });
+    expect(Object.keys(request.request.body.answers)).not.toContain('petSpecies');
+    expect(Object.keys(request.request.body.answers)).not.toContain('rentalAllowsPets');
+    expect(Object.keys(request.request.body.answers)).not.toContain('exteriorSafetyContext');
     expect(JSON.stringify(localStorage)).not.toContain('Ana');
     expect(JSON.stringify(sessionStorage)).not.toContain('Ana');
     request.flush({ success: true });
-    await done;
-
+    await Promise.all([done, duplicate]);
     expect(component.submitted()).toBe(true);
     expect(component.form.applicant.fullName().value()).toBe('');
   });
 
-  it('includes the selected cat id in the existing application payload', async () => {
+  it('retains answers and reuses the submission ID after a delivery failure', async () => {
     fillValidForm();
-    component.selectCat(cats[0]);
     component.reviewing.set(true);
-    const done = submit(component.form);
+    const first = submit(component.form);
     await fixture.whenStable();
-
     const request = http.expectOne(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
-    expect(request.request.body.adoptableCatId).toBe('cat-bianca');
-    request.flush({ success: true });
-    await done;
-  });
-
-  it('keeps every answer available after an SMTP delivery error', async () => {
-    fillValidForm();
-    component.reviewing.set(true);
-    const done = submit(component.form);
-    await fixture.whenStable();
-
-    http
-      .expectOne(`${PUBLIC_API_BASE_URL}/adoptions/applications`)
-      .flush(
-        { code: 'ADOPTION_APPLICATION_DELIVERY_FAILED' },
-        { status: 503, statusText: 'Unavailable' },
-      );
-    await done;
-
-    expect(component.submitted()).toBe(false);
+    const id = request.request.body.submissionId;
+    request.flush({}, { status: 503, statusText: 'Unavailable' });
+    await first;
     expect(component.reviewing()).toBe(true);
-    expect(component.form.applicant.fullName().value()).toContain('Ana');
     expect(component.submitError()).toContain('Tus respuestas siguen en pantalla');
+    const retry = submit(component.form);
+    await fixture.whenStable();
+    const repeated = http.expectOne(`${PUBLIC_API_BASE_URL}/adoptions/applications`);
+    expect(repeated.request.body.submissionId).toBe(id);
+    repeated.flush({ success: true });
+    await retry;
   });
+
+  function answer(key: string) {
+    return component.form.answers[key]();
+  }
 
   function fillValidForm(): void {
+    component.selectCat(cats[0]);
     component.form().value.set({
-      applicant: {
-        fullName: '  Ana Pérez  ',
-        email: 'ANA@EXAMPLE.COM',
-        phone: ' +54 249 4000000 ',
-      },
-      home: {
-        hasOtherPets: 'yes',
-        hasRegularVet: 'yes',
-        regularVetName: '  Veterinaria Centro  ',
-        vaccinationsUpToDate: 'yes',
-        petsNeutered: 'yes',
-        petsFivFelvTestStatus: 'yes',
-        petsDescription: '  Luna es tranquila y tiene tres años.  ',
+      applicant: { fullName: ' Ana Pérez ', email: 'ANA@EXAMPLE.COM', phone: ' +54 249 4000000 ' },
+      answers: {
+        ...component.form.answers().value(),
+        age: '31',
+        locality: 'Tandil',
+        neighborhood: 'Centro',
+        primaryCaregiver: 'me',
+        household: 'alone',
+        hasChildren: 'no',
         householdAgrees: 'yes',
-        housingType: 'rented',
-        rentalAllowsPets: 'yes',
-        trustedCaregiver: 'yes',
-      },
-      adaptation: { willingToSupportAdaptation: 'yes' },
-      care: {
-        hasStableIncome: 'yes',
+        housingType: 'owned',
+        timeAlone: '4to8',
+        hasOtherPets: 'no',
+        moving: 'yes',
+        travelCaregiver: 'Una persona de confianza.',
+        willingToSupportAdaptation: 'yes',
+        adaptationResponse: 'Daría tiempo para que se adapte.',
+        adaptationSpace: 'yes',
+        occupation: 'Estudiante',
+        canCoverRoutineCare: 'yes',
         canCoverVetEmergency: 'yes',
-        previousPetsDeathContext: 'No tuve mascotas anteriormente.',
-      },
-      safety: {
+        foodPlan: 'Comida indicada por su veterinaria.',
+        commitsVetChecks: 'yes',
+        commitsVaccination: 'yes',
+        commitsFivFelv: 'yes',
+        hadPets: 'no',
+        hadRehomingOrLoss: 'no',
+        dwelling: 'house',
+        homeSpaces: ['windows'],
+        exteriorAccess: 'no',
         homeSafetyStatus: 'protected',
+        willSendSafetyEvidence: 'yes',
         acceptsMandatoryNeutering: 'yes',
         commitsNeuteringProof: 'yes',
         acceptsFollowUp: 'yes',
-      },
-      commitment: {
-        acceptsResponsibleReturnClause: true,
-        acceptsLongTermCommitment: true,
+        adoptionMotivation: 'Puedo acompañarlo a largo plazo.',
+        catMotivation: 'Quiero darle un hogar.',
+        futureChanges: 'Lo incluiría siempre en mis planes.',
+        acceptsTerms: 'yes',
+        acceptsLongTerm: 'yes',
+        attestsAccuracy: 'yes',
       },
       website: '',
     });
+    fixture.detectChanges();
   }
 });

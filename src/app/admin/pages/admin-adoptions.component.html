@@ -569,6 +569,28 @@
         </dl>
       </section>
 
+      @if ('answers' in item.application) {
+        <section class="application-block">
+          <h3>Aceptación de condiciones</h3>
+          <dl>
+            <div><dt>Versión</dt><dd>{{ item.application.conditionsVersion }}</dd></div>
+            <div><dt>Fecha</dt><dd>{{ date(item.application.acceptedAt) }}</dd></div>
+          </dl>
+        </section>
+        @for (section of expandedSections(item.application.answers); track section.title) {
+          <section class="application-block">
+            <h3>{{ section.title }}</h3>
+            <dl>
+              @for (row of section.rows; track row.key) {
+                <div>
+                  <dt>{{ row.question }}</dt>
+                  <dd>{{ row.answer }} @if (row.flagged) { <strong class="application-flag">Revisar</strong> }</dd>
+                </div>
+              }
+            </dl>
+          </section>
+        }
+      } @else {
       <section class="application-block">
         <h3>2. Tu hogar</h3>
         <dl>
@@ -674,6 +696,7 @@
           </div>
         </dl>
       </section>
+      }
 
       <details class="technical-details">
         <summary>Datos técnicos</summary>

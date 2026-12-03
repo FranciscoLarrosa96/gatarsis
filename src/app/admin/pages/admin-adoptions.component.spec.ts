@@ -219,6 +219,31 @@ describe('AdminAdoptionsComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('No pudimos cargar las solicitudes');
   });
 
+  it('shows expanded applications with their acceptance and flags, alongside historical applications', () => {
+    const newApplication: AdminAdoptionApplication = {
+      ...baseApplication,
+      id: '33333333-3333-4333-8333-333333333333',
+      application: {
+        applicant: { fullName: 'Ana Pérez', email: 'ana@example.com', phone: '2494000000' },
+        acceptedAt: '2026-12-03T15:30:00Z',
+        conditionsVersion: '2026-12',
+        answers: { age: '31', exteriorAccess: 'free', acceptsTerms: 'yes' },
+      },
+    };
+    loadInitial([bianca], [baseApplication, newApplication]);
+    component.detailApplication.set(newApplication);
+    fixture.detectChanges();
+    const text = fixture.nativeElement.querySelector('.application-dialog').textContent;
+    expect(text).toContain('2026-12');
+    expect(text).toContain('Sí, tendrá acceso libre al exterior');
+    expect(text).toContain('Revisar');
+
+    component.detailApplication.set(baseApplication);
+    fixture.detectChanges();
+    const historical = fixture.nativeElement.querySelector('.application-dialog').textContent;
+    expect(historical).toContain('Siempre estuvieron acompañadas por su veterinaria.');
+  });
+
   function loadInitial(
     cats: AdminAdoptableCat[] = [bianca],
     applications: AdminAdoptionApplication[] = [baseApplication],

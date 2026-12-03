@@ -1,4 +1,4 @@
-import { AdoptableCat, AdoptionApplicationRequest } from '../../adoptions/core/adoption.models';
+import { AdoptableCat, StoredAdoptionApplication } from '../../adoptions/core/adoption.models';
 
 export type AdminAdoptableCatStatus = 'AVAILABLE' | 'RESERVED' | 'PAUSED' | 'ADOPTED';
 
@@ -30,7 +30,7 @@ export interface AdminAdoptionApplication {
   id: string;
   adoptableCatId: string | null;
   interest: AdoptableCat | null;
-  application: Omit<AdoptionApplicationRequest, 'website'>;
+  application: StoredAdoptionApplication;
   emailDelivered: boolean;
   createdAt: string;
 }

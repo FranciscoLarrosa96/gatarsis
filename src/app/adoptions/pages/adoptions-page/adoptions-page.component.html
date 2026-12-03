@@ -1,51 +1,153 @@
 <app-header />
 
 <main id="contenido" class="adoptions-page">
-  <section class="adoption-hero">
-    <span class="hero-orb hero-orb--one" aria-hidden="true"></span>
-    <span class="hero-orb hero-orb--two" aria-hidden="true"></span>
+  <section class="adoption-hero" aria-labelledby="adoption-hero-title">
+    <img
+      src="images/extra/paw.png"
+      alt=""
+      aria-hidden="true"
+      class="hero-decor hero-decor-paw page-decor"
+      style="--decor-delay: 250ms; --drift-duration: 10s"
+    />
+    <img
+      src="images/extra/paw.png"
+      alt=""
+      aria-hidden="true"
+      class="hero-decor hero-decor-paw hero-decor-paw--low page-decor"
+      style="--decor-delay: 700ms; --drift-duration: 12s"
+    />
+    <img
+      src="images/extra/corazoncito-empty.png"
+      alt=""
+      aria-hidden="true"
+      class="hero-decor hero-decor-heart page-decor"
+      style="--decor-delay: 550ms; --drift-duration: 7s"
+    />
+    <span
+      aria-hidden="true"
+      class="hero-decor hero-decor-dots page-decor"
+      style="--decor-delay: 400ms; --drift-duration: 12s"
+    ></span>
     <div class="hero-inner">
+      <figure class="hero-art page-intro page-intro--right" style="--intro-step: 1">
+        <div class="window-scene">
+          <span class="window-sky" aria-hidden="true"></span>
+          <svg class="window-back" viewBox="0 0 420 470" aria-hidden="true">
+            <g class="window-sun">
+              <circle cx="282" cy="118" r="17" />
+              <path
+                class="window-sun-rays"
+                d="M282 88v-8M282 156v-8M252 118h-8M320 118h-8M260.8 96.8l-5.7-5.7M308.9 144.9l-5.7-5.7M260.8 139.2l-5.7 5.7M308.9 91.1l-5.7 5.7"
+              />
+            </g>
+            <g class="window-clouds">
+              <path d="M118 132h44a12 12 0 0 0 0-24 16 16 0 0 0-30-4 11 11 0 0 0-14 28Z" />
+              <path
+                class="window-cloud--small"
+                d="M222 200h30a8 8 0 0 0 0-16 11 11 0 0 0-21-2 8 8 0 0 0-9 18Z"
+              />
+            </g>
+            <path
+              class="window-moon"
+              d="M301.87 124.8A21 21 0 1 1 277.11 97.58A19 19 0 0 0 301.87 124.8Z"
+            />
+            <g class="window-stars">
+              <path d="M122 98l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6Z" />
+              <path d="M168 62l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8Z" />
+              <path d="M318 200l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" />
+              <path d="M108 214l1.6 3.8 3.8 1.6-3.8 1.6-1.6 3.8-1.6-3.8-3.8-1.6 3.8-1.6Z" />
+              <path d="M248 170l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4Z" />
+            </g>
+            <path class="window-shooting-star" d="M120 170L290 90" />
+            <path
+              class="window-rooftops"
+              d="M70 380V328h34v-18l20-16 20 16v32h40v-22h44v-24l24-18 24 18v36h34v-14h40V380Z"
+            />
+            <rect class="window-light window-light--blink" x="118" y="318" width="10" height="12" rx="2" />
+            <rect class="window-light" x="246" y="304" width="9" height="11" rx="2" />
+            <rect class="window-light window-light--dim" x="320" y="352" width="9" height="11" rx="2" />
+          </svg>
+          <span class="window-net" aria-hidden="true"></span>
+          <svg
+            class="window-front"
+            viewBox="0 0 420 470"
+            role="img"
+            aria-label="Un gato mira el cielo desde una ventana protegida con red"
+          >
+            <path class="window-mullions" d="M210 40V380M70 232H350" />
+            <path class="window-frame" d="M70 380V180a140 140 0 0 1 280 0v200" />
+            <rect class="window-sill" x="34" y="376" width="352" height="16" rx="8" />
+            <rect class="window-sill-shadow" x="52" y="392" width="316" height="7" rx="3.5" />
+            <path class="window-pot" d="M92 350h34l-4 27h-26Z" />
+            <path class="window-leaf window-leaf--back" d="M108 350c-2-16-12-26-22-28 0 12 8 24 22 28Z" />
+            <path class="window-leaf" d="M110 350c0-18 8-30 20-34 2 14-6 28-20 34Z" />
+            <g class="window-cat">
+              <path class="window-cat-tail" d="M236 372c30 6 36 30 26 56-6 16 0 28 12 30" />
+              <path d="M200 380c-54 0-60-62-34-90 12-13 24-18 34-18 14 0 26 5 36 18 26 28 20 90-36 90Z" />
+              <g class="window-cat-head">
+                <circle cx="201" cy="252" r="33" />
+                <path class="window-cat-ear" d="M176 238l-6-34 26 20Z" />
+                <path class="window-cat-ear window-cat-ear--twitch" d="M226 238l6-34-26 20Z" />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="indoor-note">
+          <span class="indoor-mark"><app-icon name="home" class="size-5" /></span>
+          <span>
+            <strong>Solo hogares de interior</strong>
+            No se entrega ningún gato para vida en la calle ni con libre acceso al exterior.
+          </span>
+        </figcaption>
+      </figure>
+
       <div class="hero-copy">
-        <p class="eyebrow page-intro">
-          <app-icon name="heart" class="page-heartbeat size-4" /> Adopciones Gatarsis
-        </p>
-        <h1 class="page-intro page-intro--title" style="--intro-step: 1">
+        <h1 id="adoption-hero-title" class="page-intro page-intro--title" style="--intro-step: 1">
           Adoptar también es empezar una <span>nueva historia</span>
         </h1>
         <p class="hero-lead page-intro" style="--intro-step: 2">
           Queremos encontrar el hogar indicado para cada gato y acompañar una adopción responsable,
           segura y para toda la vida.
         </p>
-        <button
-          class="primary-cta page-intro"
-          style="--intro-step: 3"
-          type="button"
-          [disabled]="!canApply()"
-          (click)="goToQuestionnaire()"
-        >
-          {{ catsLoading() ? 'Consultando disponibilidad…' : canApply() ? 'Completar cuestionario' : 'Adopciones no disponibles' }} <app-icon name="arrow" class="size-5" />
-        </button>
-        <p class="hero-note page-intro" style="--intro-step: 4">
-          Completar el cuestionario no implica una adopción automática ni genera obligación alguna.
-          Nos ayuda a conocer mejor cada hogar y encontrar la combinación más adecuada para el gato
-          y la familia.
-        </p>
-      </div>
 
-      <aside
-        class="indoor-card page-intro page-intro--right"
-        style="--intro-step: 3"
-        aria-labelledby="indoor-title"
-      >
-        <span class="indoor-icon"><app-icon name="home" class="size-8" /></span>
-        <p class="indoor-kicker">Una condición esencial</p>
-        <h2 id="indoor-title">Adopción únicamente para hogares de interior</h2>
-        <p>No se entrega ningún gato para vida en la calle ni con libre acceso al exterior.</p>
-        <div class="indoor-detail">
-          <app-icon name="shield" class="size-5" />
-          <span>Un hogar protegido también es una forma de amor.</span>
+        <p class="hero-status page-intro" style="--intro-step: 3" aria-live="polite">
+          @if (catsLoading()) {
+            <span class="status-dot status-dot--idle" aria-hidden="true"></span>
+            <span>Consultando disponibilidad…</span>
+          } @else if (catsError()) {
+            <span class="status-dot status-dot--idle" aria-hidden="true"></span>
+            <span><strong>No pudimos consultar la disponibilidad.</strong> Probá de nuevo en unos minutos.</span>
+          } @else if (canApply()) {
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>
+              <strong>{{ availableCatsCount() === 1 ? '1 michi busca hogar.' : availableCatsCount() + ' michis buscan hogar.' }}</strong>
+              Elegí a un michi para completar su cuestionario.
+            </span>
+          } @else {
+            <span class="status-dot status-dot--idle" aria-hidden="true"></span>
+            <span><strong>Hoy no hay michis en adopción.</strong> El cuestionario se habilita cuando llegue uno.</span>
+          }
+        </p>
+
+        <div class="hero-actions page-intro" style="--intro-step: 4">
+          @if (canApply()) {
+            <button class="primary-cta" type="button" (click)="goToCats()">
+              Ver michis en adopción <app-icon name="arrow" class="size-5" />
+            </button>
+          } @else if (!catsLoading()) {
+            <a class="secondary-button" href="/">
+              Conocé otras formas de ayudar <app-icon name="arrow" class="size-5" />
+            </a>
+          }
         </div>
-      </aside>
+
+        @if (canApply()) {
+          <p class="hero-note page-intro" style="--intro-step: 5">
+            Completar el cuestionario no implica una adopción automática ni genera obligación
+            alguna.
+          </p>
+        }
+      </div>
     </div>
   </section>
 
@@ -58,18 +160,36 @@
     [loading]="catsLoading()"
     [error]="catsError()"
     (catSelected)="selectCat($event)"
-    (withoutCatSelected)="chooseWithoutCat()"
     (retryRequested)="loadAdoptableCats()"
   />
 
-  @if (canApply() || submitted()) {
+  @if (selectedCat() && !availableSelectedCat() && !submitted() && !catsLoading() && !catsError()) {
+    <p class="delivery-notice" role="status">
+      El michi que elegiste ya no está disponible. Si hay otro que te interesa, elegilo en el listado.
+    </p>
+  }
+
+  @if (availableSelectedCat() || submitted()) {
   <section id="cuestionario" class="questionnaire" aria-labelledby="questionnaire-title">
     <div appReveal class="questionnaire-heading">
       <p class="eyebrow"><app-icon name="paw" class="size-4" /> Pre-adopción responsable</p>
       <h2 id="questionnaire-title">Conozcámonos un poquito</h2>
-      <p>Son seis pasos breves. Tus respuestas se usan únicamente para evaluar esta solicitud.</p>
-      <p>Todas las preguntas que aparecen en el formulario son obligatorias.</p>
+      <p>El cuestionario tiene seis pasos. Tus respuestas se usan para evaluar esta solicitud y ponernos en contacto con vos.</p>
+      <p>Las preguntas son obligatorias, salvo las que se indican como opcionales.</p>
     </div>
+
+      @if (!submitted()) {
+        <aside class="commitment-card commitment-card--accent adoption-intro" aria-labelledby="before-adopting">
+          <h3 id="before-adopting">Antes de adoptar</h3>
+          <p>Adoptar es asumir un compromiso con la vida, la salud y el bienestar de un animal. Antes de completar el formulario, queremos que conozcas las condiciones que forman parte de todas las adopciones de Gatarsis.</p>
+          <ul class="condition-list">
+            @for (condition of conditions; track condition.title) {
+              <li><app-icon [name]="condition.icon" class="size-5" /><strong>{{ condition.title }}</strong></li>
+            }
+          </ul>
+          <p><strong>Las adopciones de Gatarsis están destinadas exclusivamente a personas mayores de 18 años que puedan asumir la responsabilidad integral del cuidado del animal.</strong> Si bien el gato puede formar parte de una familia con niños, su alimentación, higiene, atención veterinaria y bienestar deberán estar siempre a cargo de un adulto responsable. Los animales no son juguetes ni regalos.</p>
+        </aside>
+      }
 
     @if (selectedCat(); as cat) {
       <aside class="selected-cat" aria-label="Michi seleccionado para la solicitud">
@@ -85,7 +205,7 @@
           <strong>{{ cat.name }}</strong>
           <small>{{ catSexLabel(cat.sex) }} · {{ catAgeLabel(cat.birthDate) }}</small>
         </div>
-        <button type="button" (click)="changeCat()">Cambiar michi</button>
+        <button type="button" (click)="changeCat()" [disabled]="submitting()">Cambiar michi</button>
       </aside>
     }
 
@@ -111,19 +231,13 @@
           </div>
           <ol>
             @for (
-              label of [
-                'Tus datos',
-                'Tu hogar',
-                'Adaptación',
-                'Salud y cuidados',
-                'Seguridad',
-                'Compromiso',
-              ];
+              label of stepLabels;
               track label;
               let index = $index
             ) {
               <li
                 [class.is-current]="!reviewing() && currentStep() === index + 1"
+                [attr.aria-current]="!reviewing() && currentStep() === index + 1 ? 'step' : null"
                 [class.is-complete]="reviewing() || currentStep() > index + 1"
               >
                 <span>{{ index + 1 }}</span
@@ -133,7 +247,7 @@
           </ol>
           <div class="privacy-note">
             <app-icon name="shield" class="size-5" />
-            <p><strong>Tus datos son privados.</strong> No los guardamos en este dispositivo.</p>
+            <p><strong>Tus respuestas no se guardan en este dispositivo.</strong> Al enviarlas, las recibe el equipo de Gatarsis.</p>
           </div>
         </aside>
 
@@ -149,19 +263,17 @@
           </div>
 
           @if (!reviewing()) {
-            @switch (currentStep()) {
-              @case (1) {
-                <section class="form-step" aria-labelledby="step-1-title">
-                  <header class="step-heading">
-                    <span><app-icon name="heart" class="size-6" /></span>
-                    <div>
-                      <p>Paso 1</p>
-                      <h3 id="step-1-title">Tus datos</h3>
-                    </div>
-                  </header>
-                  <p class="step-intro">
-                    Usamos estos datos únicamente para contactarte por esta solicitud de adopción.
-                  </p>
+            <section class="form-step" aria-labelledby="adoption-step-title">
+              <header class="step-heading">
+                <span><app-icon [name]="stepIcons[currentStep() - 1]" class="size-6" /></span>
+                <div>
+                  <p>Paso {{ currentStep() }}</p>
+                  <h3 id="adoption-step-title" tabindex="-1">{{ stepLabels[currentStep() - 1] }}</h3>
+                </div>
+              </header>
+
+              @switch (currentStep()) {
+                @case (1) {
                   <div class="field-grid">
                     <div class="field field--wide">
                       <label for="full-name">Nombre y apellido <em>*</em></label>
@@ -212,511 +324,163 @@
                         "
                       />
                       @if (showError(form.applicant.phone)) {
-                        <p class="field-error" id="phone-error">Ingresá un teléfono de contacto.</p>
+                        <p class="field-error" id="phone-error">Ingresá un teléfono válido.</p>
                       }
                     </div>
                   </div>
-                </section>
-              }
-
-              @case (2) {
-                <section class="form-step" aria-labelledby="step-2-title">
-                  <header class="step-heading">
-                    <span><app-icon name="home" class="size-6" /></span>
-                    <div>
-                      <p>Paso 2</p>
-                      <h3 id="step-2-title">Tu hogar</h3>
-                    </div>
-                  </header>
-
-                  <fieldset class="question" [class.has-error]="showError(form.home.hasOtherPets)">
-                    <legend>¿Tenés otras mascotas actualmente? <em>*</em></legend>
-                    <div class="choice-row">
-                      <label
-                        ><input type="radio" [formField]="form.home.hasOtherPets" value="yes" />
-                        <span>Sí</span></label
-                      >
-                      <label
-                        ><input type="radio" [formField]="form.home.hasOtherPets" value="no" />
-                        <span>No</span></label
-                      >
-                    </div>
-                    @if (showError(form.home.hasOtherPets)) {
-                      <p class="field-error">Elegí una opción.</p>
-                    }
-                  </fieldset>
-
-                  @if (hasOtherPets) {
-                    <div class="conditional-panel">
-                      <p class="conditional-title">
-                        <app-icon name="paw" class="size-4" /> Sobre tus mascotas
-                      </p>
-                      @for (
-                        item of [
-                          {
-                            field: form.home.hasRegularVet,
-                            label: '¿Cuentan con veterinario/a de cabecera?',
-                          },
-                          {
-                            field: form.home.vaccinationsUpToDate,
-                            label:
-                              '¿Tienen el plan de vacunación al día? (antirrábica y triple felina)',
-                          },
-                          { field: form.home.petsNeutered, label: '¿Están castradas?' },
-                        ];
-                        track item.label
-                      ) {
-                        <fieldset
-                          class="question compact"
-                          [class.has-error]="showError(item.field)"
-                        >
-                          <legend>{{ item.label }} <em>*</em></legend>
-                          <div class="choice-row">
-                            <label
-                              ><input type="radio" [formField]="item.field" value="yes" />
-                              <span>Sí</span></label
-                            >
-                            <label
-                              ><input type="radio" [formField]="item.field" value="no" />
-                              <span>No</span></label
-                            >
-                          </div>
-                          @if (showError(item.field)) {
-                            <p class="field-error">Elegí una opción.</p>
-                          }
-                        </fieldset>
-                        @if (item.field === form.home.hasRegularVet && form.home.hasRegularVet().value() === 'yes') {
-                          <div class="field" [class.has-error]="showError(form.home.regularVetName)">
-                            <label for="regular-vet-name">Nombre del veterinario/a de cabecera <em>*</em></label>
-                            <input id="regular-vet-name" type="text" [formField]="form.home.regularVetName"
-                              placeholder="Nombre del profesional o de la veterinaria"
-                              [attr.aria-invalid]="showError(form.home.regularVetName)"
-                              [attr.aria-describedby]="showError(form.home.regularVetName) ? 'regular-vet-name-error' : null" />
-                            @if (showError(form.home.regularVetName)) {
-                              <p class="field-error" id="regular-vet-name-error">Ingresá el nombre (hasta 160 caracteres).</p>
-                            }
-                          </div>
-                        }
-                      }
-                      <fieldset class="question compact" [class.has-error]="showError(form.home.petsFivFelvTestStatus)">
-                        <legend>En caso de tener un gato, ¿cuenta con estudio de VIF y ViLeF? <em>*</em></legend>
-                        <div class="choice-row">
-                          <label><input type="radio" [formField]="form.home.petsFivFelvTestStatus" value="yes" /><span>Sí</span></label>
-                          <label><input type="radio" [formField]="form.home.petsFivFelvTestStatus" value="no" /><span>No</span></label>
-                          <label><input type="radio" [formField]="form.home.petsFivFelvTestStatus" value="not_applicable" /><span>No tengo gatos</span></label>
-                        </div>
-                        @if (showError(form.home.petsFivFelvTestStatus)) {
-                          <p class="field-error">Elegí una opción.</p>
-                        }
-                      </fieldset>
-                      <div class="field" [class.has-error]="showError(form.home.petsDescription)">
-                        <label for="pets-description">Contanos algo de tu mascota <em>*</em></label>
-                        <textarea id="pets-description" [formField]="form.home.petsDescription" rows="4"
-                          placeholder="Por ejemplo, su nombre, edad y cómo es su personalidad."
-                          [attr.aria-invalid]="showError(form.home.petsDescription)"
-                          [attr.aria-describedby]="showError(form.home.petsDescription) ? 'pets-description-error' : null"></textarea>
-                        @if (showError(form.home.petsDescription)) {
-                          <p class="field-error" id="pets-description-error">Contanos brevemente sobre tu mascota (hasta 1000 caracteres).</p>
-                        }
-                      </div>
-                    </div>
-                  }
-
-                  <fieldset
-                    class="question"
-                    [class.has-error]="showError(form.home.householdAgrees)"
-                  >
-                    <legend>
-                      ¿Todos los integrantes del hogar están de acuerdo con la adopción? <em>*</em>
-                    </legend>
-                    <div class="choice-row">
-                      <label
-                        ><input type="radio" [formField]="form.home.householdAgrees" value="yes" />
-                        <span>Sí</span></label
-                      ><label
-                        ><input type="radio" [formField]="form.home.householdAgrees" value="no" />
-                        <span>No</span></label
-                      >
-                    </div>
-                    @if (showError(form.home.householdAgrees)) {
-                      <p class="field-error">Elegí una opción.</p>
-                    }
-                  </fieldset>
-
-                  <fieldset class="question" [class.has-error]="showError(form.home.housingType)">
-                    <legend>¿Vivís en vivienda propia o alquilada? <em>*</em></legend>
-                    <div class="choice-row choice-row--three">
-                      <label
-                        ><input type="radio" [formField]="form.home.housingType" value="owned" />
-                        <span>Propia</span></label
-                      >
-                      <label
-                        ><input type="radio" [formField]="form.home.housingType" value="rented" />
-                        <span>Alquilada</span></label
-                      >
-                      <label
-                        ><input type="radio" [formField]="form.home.housingType" value="other" />
-                        <span>Otra</span></label
-                      >
-                    </div>
-                    @if (showError(form.home.housingType)) {
-                      <p class="field-error">Elegí una opción.</p>
-                    }
-                  </fieldset>
-
-                  @if (isRental) {
-                    <fieldset
-                      class="question conditional-panel"
-                      [class.has-error]="showError(form.home.rentalAllowsPets)"
-                    >
-                      <legend>¿El lugar permite animales? <em>*</em></legend>
-                      <div class="choice-row">
-                        <label
-                          ><input
-                            type="radio"
-                            [formField]="form.home.rentalAllowsPets"
-                            value="yes"
-                          />
-                          <span>Sí</span></label
-                        ><label
-                          ><input
-                            type="radio"
-                            [formField]="form.home.rentalAllowsPets"
-                            value="no"
-                          />
-                          <span>No</span></label
-                        >
-                      </div>
-                      @if (showError(form.home.rentalAllowsPets)) {
-                        <p class="field-error">Elegí una opción.</p>
-                      }
-                    </fieldset>
-                  }
-
-                  <fieldset
-                    class="question"
-                    [class.has-error]="showError(form.home.trustedCaregiver)"
-                  >
-                    <legend>
-                      En caso de mudanza o viaje, ¿contás con personas de confianza que puedan
-                      cuidar al gato? <em>*</em>
-                    </legend>
-                    <div class="choice-row">
-                      <label
-                        ><input type="radio" [formField]="form.home.trustedCaregiver" value="yes" />
-                        <span>Sí</span></label
-                      ><label
-                        ><input type="radio" [formField]="form.home.trustedCaregiver" value="no" />
-                        <span>No</span></label
-                      >
-                    </div>
-                    @if (showError(form.home.trustedCaregiver)) {
-                      <p class="field-error">Elegí una opción.</p>
-                    }
-                  </fieldset>
-                </section>
-              }
-
-              @case (3) {
-                <section class="form-step" aria-labelledby="step-3-title">
-                  <header class="step-heading">
-                    <span><app-icon name="spark" class="size-6" /></span>
-                    <div>
-                      <p>Paso 3</p>
-                      <h3 id="step-3-title">Adaptación</h3>
-                    </div>
-                  </header>
+                }
+                @case (3) {
                   <aside class="info-card">
                     <app-icon name="info" class="size-6" />
-                    <p>
-                      El gato puede necesitar un tiempo de adaptación al nuevo hogar. Durante este
-                      proceso puede mostrarse tímido, demandar atención, maullar o presentar
-                      conductas propias de su etapa de crecimiento.
-                    </p>
+                    <p>El gato puede necesitar un tiempo de adaptación al nuevo hogar. Durante este proceso puede mostrarse tímido, demandar atención, maullar o presentar conductas propias de su etapa de crecimiento.</p>
                   </aside>
-                  <fieldset
-                    class="question"
-                    [class.has-error]="showError(form.adaptation.willingToSupportAdaptation)"
-                  >
-                    <legend>
-                      ¿Estás dispuesto/a a acompañar este proceso con paciencia y compromiso?
-                      <em>*</em>
-                    </legend>
-                    <div class="choice-row">
-                      <label
-                        ><input
-                          type="radio"
-                          [formField]="form.adaptation.willingToSupportAdaptation"
-                          value="yes"
-                        />
-                        <span>Sí</span></label
-                      ><label
-                        ><input
-                          type="radio"
-                          [formField]="form.adaptation.willingToSupportAdaptation"
-                          value="no"
-                        />
-                        <span>No</span></label
-                      >
-                    </div>
-                    @if (showError(form.adaptation.willingToSupportAdaptation)) {
-                      <p class="field-error">Elegí una opción.</p>
-                    }
-                  </fieldset>
-                </section>
-              }
-
-              @case (4) {
-                <section class="form-step" aria-labelledby="step-4-title">
-                  <header class="step-heading">
-                    <span><app-icon name="stethoscope" class="size-6" /></span>
-                    <div>
-                      <p>Paso 4</p>
-                      <h3 id="step-4-title">Salud y cuidados</h3>
-                    </div>
-                  </header>
-                  @for (
-                    item of [
-                      {
-                        field: form.care.hasStableIncome,
-                        label:
-                          '¿Contás con un ingreso fijo que te permita afrontar gastos de alimentación y veterinaria?',
-                      },
-                      {
-                        field: form.care.canCoverVetEmergency,
-                        label:
-                          'Ante una emergencia veterinaria, ¿tenés la posibilidad de afrontar los costos necesarios?',
-                      },
-                    ];
-                    track item.label
-                  ) {
-                    <fieldset class="question" [class.has-error]="showError(item.field)">
-                      <legend>{{ item.label }} <em>*</em></legend>
-                      <div class="choice-row">
-                        <label
-                          ><input type="radio" [formField]="item.field" value="yes" />
-                          <span>Sí</span></label
-                        ><label
-                          ><input type="radio" [formField]="item.field" value="no" />
-                          <span>No</span></label
-                        >
-                      </div>
-                      @if (showError(item.field)) {
-                        <p class="field-error">Elegí una opción.</p>
-                      }
-                    </fieldset>
-                  }
-                  <div class="field">
-                    <label for="previous-pets"
-                      >Si tuviste mascotas anteriormente y fallecieron, ¿podrías contar brevemente
-                      cuál fue el motivo? <em>*</em></label
-                    >
-                    <textarea
-                      id="previous-pets"
-                      [formField]="form.care.previousPetsDeathContext"
-                      rows="5"
-                      [attr.aria-invalid]="showError(form.care.previousPetsDeathContext)"
-                      [attr.aria-describedby]="
-                        showError(form.care.previousPetsDeathContext)
-                          ? 'previous-pets-error'
-                          : 'previous-pets-help'
-                      "
-                    ></textarea>
-                    <p class="field-help" id="previous-pets-help">
-                      También podés escribir “No tuve mascotas anteriormente”.
-                    </p>
-                    @if (showError(form.care.previousPetsDeathContext)) {
-                      <p class="field-error" id="previous-pets-error">
-                        Contanos brevemente tu experiencia.
-                      </p>
-                    }
-                  </div>
-                </section>
-              }
-
-              @case (5) {
-                <section class="form-step" aria-labelledby="step-5-title">
-                  <header class="step-heading">
-                    <span><app-icon name="shield" class="size-6" /></span>
-                    <div>
-                      <p>Paso 5</p>
-                      <h3 id="step-5-title">Seguridad y castración</h3>
-                    </div>
-                  </header>
+                }
+                @case (5) {
                   <aside class="indoor-inline">
                     <app-icon name="home" class="size-6" />
                     <div>
-                      <strong>Seguridad del hogar</strong>
-                      <p>La adopción es exclusivamente indoor.</p>
+                      <strong>¿Qué significa una adopción indoor?</strong>
+                      <p>La modalidad de adopción indoor implica que el gato no podrá tener acceso libre a la calle, techos, patios abiertos ni espacios exteriores sin protección adecuada. Los espacios al aire libre deberán estar debidamente acondicionados para evitar escapes y accidentes.</p>
                     </div>
                   </aside>
-                  <fieldset
-                    class="question"
-                    [class.has-error]="showError(form.safety.homeSafetyStatus)"
-                  >
-                    <legend>
-                      ¿Tu hogar cuenta o contará con medidas de seguridad adecuadas, como redes en
-                      ventanas y balcones? <em>*</em>
-                    </legend>
-                    <div class="choice-stack">
-                      <label
-                        ><input
-                          type="radio"
-                          [formField]="form.safety.homeSafetyStatus"
-                          value="protected"
-                        />
-                        <span>Sí, ya cuenta con protección</span></label
-                      >
-                      <label
-                        ><input
-                          type="radio"
-                          [formField]="form.safety.homeSafetyStatus"
-                          value="will_install"
-                        />
-                        <span>Todavía no, pero me comprometo a instalarla</span></label
-                      >
-                      <label
-                        ><input
-                          type="radio"
-                          [formField]="form.safety.homeSafetyStatus"
-                          value="no"
-                        />
-                        <span>No</span></label
-                      >
-                      <label
-                        ><input
-                          type="radio"
-                          [formField]="form.safety.homeSafetyStatus"
-                          value="not_applicable"
-                        />
-                        <span>No aplica porque no hay aberturas o balcones de riesgo</span></label
-                      >
-                    </div>
-                    @if (showError(form.safety.homeSafetyStatus)) {
-                      <p class="field-error">Elegí una opción.</p>
-                    }
-                  </fieldset>
-                  <aside class="neutering-card">
-                    <span><app-icon name="heart" class="size-5" /></span>
-                    <div>
-                      <strong>Castración obligatoria</strong>
-                      <p>Hembras: alrededor de los 6 meses · Machos: alrededor del año de edad.</p>
-                    </div>
-                  </aside>
-                  @for (
-                    item of [
-                      {
-                        field: form.safety.acceptsMandatoryNeutering,
-                        label: '¿Estás de acuerdo con la castración obligatoria?',
-                      },
-                      {
-                        field: form.safety.commitsNeuteringProof,
-                        label:
-                          '¿Te comprometés a realizar la castración en los tiempos estimados y a enviar comprobante?',
-                      },
-                      {
-                        field: form.safety.acceptsFollowUp,
-                        label:
-                          '¿Estás de acuerdo con realizar seguimientos mediante fotos, mensajes o visitas acordadas?',
-                      },
-                    ];
-                    track item.label
-                  ) {
-                    <fieldset class="question compact" [class.has-error]="showError(item.field)">
-                      <legend>{{ item.label }} <em>*</em></legend>
-                      <div class="choice-row">
-                        <label
-                          ><input type="radio" [formField]="item.field" value="yes" />
-                          <span>Sí</span></label
-                        ><label
-                          ><input type="radio" [formField]="item.field" value="no" />
-                          <span>No</span></label
-                        >
-                      </div>
-                      @if (showError(item.field)) {
-                        <p class="field-error">Elegí una opción.</p>
-                      }
-                    </fieldset>
-                  }
-                </section>
+                }
+                @case (6) {
+                  <h4 class="form-group-title">Queremos conocerte un poquito más</h4>
+                }
               }
 
-              @case (6) {
-                <section class="form-step" aria-labelledby="step-6-title">
-                  <header class="step-heading">
-                    <span><app-icon name="heart" class="size-6" /></span>
-                    <div>
-                      <p>Paso 6</p>
-                      <h3 id="step-6-title">Compromiso</h3>
+              @for (question of activeQuestions()[currentStep() - 1]; track question.key) {
+                @switch (question.key) {
+                  @case ('housingType') { <h4 class="form-group-title">Vivienda y rutina</h4> }
+                  @case ('hasOtherPets') { <h4 class="form-group-title">Mascotas actuales</h4> }
+                  @case ('moving') { <h4 class="form-group-title">Viajes y mudanzas</h4> }
+                  @case ('hadPets') { <h4 class="form-group-title">Antecedentes con mascotas</h4> }
+                  @case ('acceptsMandatoryNeutering') {
+                    <aside class="indoor-inline">
+                      <app-icon name="heart" class="size-5" />
+                      <div>
+                        <strong>Castración obligatoria</strong>
+                        <p>Hembras: alrededor de los 6 meses. Machos: alrededor del año de edad. Los plazos pueden ajustarse según indicación veterinaria. El envío del comprobante a Gatarsis es obligatorio.</p>
+                      </div>
+                    </aside>
+                  }
+                  @case ('acceptsTerms') {
+                    <article class="commitment-card commitment-card--accent" aria-labelledby="adoption-terms-title">
+                      <h4 id="adoption-terms-title">Nuestro compromiso con ellos, tu compromiso con su vida</h4>
+                      <p>Estas condiciones son obligatorias para todas las adopciones de Gatarsis y tienen como único objetivo garantizar la seguridad, la salud y el bienestar de nuestros rescatados.</p>
+                      <ul class="condition-list">
+                        @for (condition of conditions; track condition.title) {
+                          <li>
+                            <app-icon [name]="condition.icon" class="size-5" />
+                            <div><strong>{{ condition.title }}</strong><p>{{ condition.description }}</p></div>
+                          </li>
+                        }
+                      </ul>
+                      <p>Un gato no es un regalo ni una etapa pasajera. Es un ser vivo que puede depender de vos durante los próximos 15 o 20 años, tanto en lo físico como en lo emocional.</p>
+                    </article>
+                    @if (flaggedQuestions().length) {
+                      <aside class="info-card">
+                        <app-icon name="info" class="size-5" />
+                        <div>
+                          <strong>Respuestas que revisaremos con vos</strong>
+                          <p>Algunas respuestas pueden necesitar aclaraciones o cambios para cumplir las condiciones. Podés revisarlas antes de enviar. La aceptación confirma tu compromiso con las condiciones y tus respuestas reflejan tu situación actual.</p>
+                          <ul class="flagged-answers">
+                            @for (flagged of flaggedQuestions(); track flagged.key) {
+                              <li>{{ questionLabel(flagged) }} <strong>{{ answerText(flagged) }}</strong></li>
+                            }
+                          </ul>
+                        </div>
+                      </aside>
+                    }
+                  }
+                }
+                @let field = form.answers[question.key];
+                @let id = 'adoption-' + question.key;
+                @let error = showError(field) ? field().errors()[0]?.message : undefined;
+                @let description = error ? id + '-error' : question.help ? id + '-help' : null;
+                @switch (question.kind) {
+                  @case ('radio') {
+                    <fieldset class="question" [class.has-error]="error" [id]="id" [attr.aria-describedby]="description">
+                      <legend>{{ questionLabel(question) }}</legend>
+                      <div class="choice-row options--expanded">
+                        @for (option of question.options; track option[0]) {
+                          <label [class.long-option]="option[1].length > 24">
+                            <input type="radio" [formField]="textField(question.key)" [value]="option[0]"
+                              [attr.aria-invalid]="error ? 'true' : null" />
+                            <span>{{ option[1] }}</span>
+                          </label>
+                        }
+                      </div>
+                    </fieldset>
+                  }
+                  @case ('multiple') {
+                    <fieldset class="question" [class.has-error]="error" [id]="id" [attr.aria-describedby]="description">
+                      <legend>{{ questionLabel(question) }}</legend>
+                      <p class="field-help">Seleccioná las opciones que correspondan.</p>
+                      <div class="choice-row options--expanded">
+                        @for (option of question.options; track option[0]) {
+                          <label [class.long-option]="option[1].length > 24">
+                            <input type="checkbox" [checked]="isSelected(question.key, option[0])"
+                              (change)="toggleOption(question.key, option[0], $any($event.target).checked)"
+                              [attr.aria-invalid]="error ? 'true' : null" />
+                            <span>{{ option[1] }}</span>
+                          </label>
+                        }
+                      </div>
+                    </fieldset>
+                  }
+                  @case ('accept') {
+                    <label class="check-choice" [class.has-error]="error">
+                      <input [id]="id" type="checkbox" [checked]="field().value() === 'yes'"
+                        (change)="toggleAcceptance(question.key, $any($event.target).checked)"
+                        [attr.aria-describedby]="description" [attr.aria-invalid]="error ? 'true' : null" />
+                      <span><app-icon name="check" class="size-4" /></span>
+                      <b>{{ questionLabel(question) }}</b>
+                    </label>
+                  }
+                  @default {
+                    <div class="field" [class.has-error]="error">
+                      <label [for]="id">{{ questionLabel(question) }} @if (question.optional) { <small>(opcional)</small> }</label>
+                      @if (question.kind === 'textarea') {
+                        <textarea [id]="id" [formField]="textField(question.key)" rows="3"
+                          [attr.aria-describedby]="description" [attr.aria-invalid]="error ? 'true' : null"></textarea>
+                      } @else {
+                        @if (question.kind === 'number') {
+                          <input [id]="id" type="number" inputmode="numeric" min="0" step="1"
+                            [value]="field().value()" (input)="field().value.set($any($event.target).value)"
+                            (blur)="field().markAsTouched()"
+                            [attr.aria-describedby]="description" [attr.aria-invalid]="error ? 'true' : null" />
+                        } @else {
+                          <input [id]="id" type="text" [formField]="textField(question.key)"
+                            [attr.aria-describedby]="description" [attr.aria-invalid]="error ? 'true' : null" />
+                        }
+                      }
                     </div>
-                  </header>
-                  <article class="commitment-card">
-                    <h4>Una adopción responsable</h4>
-                    <p>
-                      En caso de que, por cualquier motivo, no puedas continuar con la tenencia del
-                      gato, te comprometés a contactarnos previamente para buscar una solución
-                      conjunta.
-                    </p>
-                    <p>
-                      El gato no deberá ser regalado, vendido ni entregado a terceros sin previo
-                      aviso.
-                    </p>
-                    <p>
-                      Nuestro objetivo es acompañar todo el proceso y asegurarnos de que el animal
-                      nunca vuelva a quedar desprotegido.
-                    </p>
-                    <label
-                      class="check-choice"
-                      [class.has-error]="showError(form.commitment.acceptsResponsibleReturnClause)"
-                      ><input
-                        type="checkbox"
-                        [formField]="form.commitment.acceptsResponsibleReturnClause"
-                      /><span><app-icon name="check" class="size-4" /></span
-                      ><b>Leí y acepto esta condición de adopción responsable. *</b></label
-                    >
-                    @if (showError(form.commitment.acceptsResponsibleReturnClause)) {
-                      <p class="field-error">
-                        Necesitamos que aceptes esta condición para continuar.
-                      </p>
-                    }
-                  </article>
-                  <article class="commitment-card commitment-card--accent">
-                    <h4>Un compromiso a largo plazo</h4>
-                    <p>
-                      Un gato no es un regalo ni una etapa pasajera. Es un ser vivo que puede
-                      depender de vos durante los próximos 15 o 20 años, tanto en lo físico como en
-                      lo emocional.
-                    </p>
-                    <label
-                      class="check-choice"
-                      [class.has-error]="showError(form.commitment.acceptsLongTermCommitment)"
-                      ><input
-                        type="checkbox"
-                        [formField]="form.commitment.acceptsLongTermCommitment"
-                      /><span><app-icon name="check" class="size-4" /></span
-                      ><b>Entiendo y asumo el compromiso de una adopción a largo plazo. *</b></label
-                    >
-                    @if (showError(form.commitment.acceptsLongTermCommitment)) {
-                      <p class="field-error">
-                        Necesitamos que aceptes este compromiso para continuar.
-                      </p>
-                    }
-                  </article>
-                  <div class="closing-copy">
-                    <p>
-                      Sabemos que algunas preguntas pueden sentirse personales. Surgen de
-                      experiencias de malas adopciones y tienen un único objetivo: proteger a los
-                      animales y promover una adopción consciente.
-                    </p>
-                    <p>
-                      Gracias por tomarte el tiempo de responder y por elegir adoptar con
-                      responsabilidad.
-                    </p>
-                    <strong>{{ config.signature }}</strong>
-                  </div>
-                </section>
+                  }
+                }
+                @if (question.help) {
+                  <p class="field-help" [id]="id + '-help'">{{ question.help }}</p>
+                }
+                @if (error) {
+                  <p class="field-error" [id]="id + '-error'">{{ error }}</p>
+                }
+                @if (question.key === 'homeSafetyStatus' && field().value() === 'will_install') {
+                  <p class="field-help answer-note">Las medidas de seguridad deberán estar instaladas antes de concretar la entrega del gato.</p>
+                }
               }
-            }
+
+              @if (currentStep() === 6) {
+                <div class="closing-copy">
+                  <p><strong>El envío de este formulario no implica la aprobación automática de la solicitud ni la reserva del gatito.</strong></p>
+                  <p>Cada postulación será evaluada individualmente y, de ser necesario, nos pondremos en contacto para conocer mejor a la familia y solicitar información complementaria.</p>
+                  <p>Las adopciones no se asignan por orden de llegada, sino teniendo en cuenta las necesidades particulares de cada animal y las características del hogar que lo recibirá.</p>
+                  <p>Sabemos que algunas preguntas pueden sentirse personales. Surgen de nuestras experiencias en rescate y adopción, y tienen un único objetivo: proteger a los animales y promover una adopción consciente.</p>
+                  <p>Nuestro objetivo no es encontrarles cualquier hogar, sino un hogar seguro, amoroso y definitivo.</p>
+                  <p>Gracias por tomarte el tiempo de responder y por elegir adoptar con responsabilidad.</p>
+                  <p>Con cariño,<br /><strong>{{ config.signature }}.</strong><br />Gatarsis.</p>
+                </div>
+              }
+            </section>
 
             <div class="form-actions">
               @if (currentStep() > 1) {
@@ -735,177 +499,31 @@
                 <span><app-icon name="check" class="size-6" /></span>
                 <div>
                   <p>Último paso</p>
-                  <h3 id="review-title">Revisá tus respuestas</h3>
+                  <h3 id="review-title" tabindex="-1">Revisá tus respuestas</h3>
                 </div>
               </header>
               <p class="step-intro">
                 Confirmá que todo esté correcto. Podés volver a cualquier sección antes de enviar.
               </p>
               <div class="review-grid">
-                <article>
-                  <header>
-                    <h4>Tus datos</h4>
-                    <button type="button" (click)="editStep(1)">Editar</button>
-                  </header>
-                  <dl>
-                    <div>
-                      <dt>Nombre</dt>
-                      <dd>{{ form.applicant.fullName().value() }}</dd>
-                    </div>
-                    <div>
-                      <dt>Email</dt>
-                      <dd>{{ form.applicant.email().value() }}</dd>
-                    </div>
-                    <div>
-                      <dt>Teléfono</dt>
-                      <dd>{{ form.applicant.phone().value() }}</dd>
-                    </div>
-                  </dl>
-                </article>
-                <article>
-                  <header>
-                    <h4>Tu hogar</h4>
-                    <button type="button" (click)="editStep(2)">Editar</button>
-                  </header>
-                  <dl>
-                    <div>
-                      <dt>Otras mascotas</dt>
-                      <dd>{{ yesNoLabel(form.home.hasOtherPets().value()) }}</dd>
-                    </div>
-                    @if (hasOtherPets) {
-                      <div>
-                        <dt>Veterinario/a</dt>
-                        <dd>{{ yesNoLabel(form.home.hasRegularVet().value()) }}</dd>
-                      </div>
-                      @if (form.home.hasRegularVet().value() === 'yes') {
-                        <div>
-                          <dt>Nombre del veterinario/a</dt>
-                          <dd>{{ form.home.regularVetName().value() }}</dd>
-                        </div>
+                @for (questions of activeQuestions(); track $index; let step = $index) {
+                  <article>
+                    <header>
+                      <h4>{{ stepLabels[step] }}</h4>
+                      <button type="button" (click)="editStep(step + 1)" [attr.aria-label]="'Editar ' + stepLabels[step]">Editar</button>
+                    </header>
+                    <dl>
+                      @if (step === 0) {
+                        <div><dt>Nombre y apellido</dt><dd>{{ form.applicant.fullName().value() }}</dd></div>
+                        <div><dt>Email</dt><dd>{{ form.applicant.email().value() }}</dd></div>
+                        <div><dt>WhatsApp / teléfono</dt><dd>{{ form.applicant.phone().value() }}</dd></div>
                       }
-                      <div>
-                        <dt>Vacunas al día (antirrábica y triple felina)</dt>
-                        <dd>
-                          {{ yesNoLabel(form.home.vaccinationsUpToDate().value()) }}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Castradas</dt>
-                        <dd>{{ yesNoLabel(form.home.petsNeutered().value()) }}</dd>
-                      </div>
-                      <div>
-                        <dt>Estudio de VIF y ViLeF</dt>
-                        <dd>{{ petsTestLabel(form.home.petsFivFelvTestStatus().value()) }}</dd>
-                      </div>
-                      <div>
-                        <dt>Sobre tu mascota</dt>
-                        <dd class="whitespace-pre-line">{{ form.home.petsDescription().value() }}</dd>
-                      </div>
-                    }
-                    <div>
-                      <dt>Hogar de acuerdo</dt>
-                      <dd>{{ yesNoLabel(form.home.householdAgrees().value()) }}</dd>
-                    </div>
-                    <div>
-                      <dt>Vivienda</dt>
-                      <dd>{{ housingLabel(form.home.housingType().value()) }}</dd>
-                    </div>
-                    @if (isRental) {
-                      <div>
-                        <dt>Permite animales</dt>
-                        <dd>
-                          {{ yesNoLabel(form.home.rentalAllowsPets().value()) }}
-                        </dd>
-                      </div>
-                    }
-                    <div>
-                      <dt>Persona de confianza</dt>
-                      <dd>{{ yesNoLabel(form.home.trustedCaregiver().value()) }}</dd>
-                    </div>
-                  </dl>
-                </article>
-                <article>
-                  <header>
-                    <h4>Adaptación</h4>
-                    <button type="button" (click)="editStep(3)">Editar</button>
-                  </header>
-                  <dl>
-                    <div>
-                      <dt>Paciencia y compromiso</dt>
-                      <dd>
-                        {{ yesNoLabel(form.adaptation.willingToSupportAdaptation().value()) }}
-                      </dd>
-                    </div>
-                  </dl>
-                </article>
-                <article>
-                  <header>
-                    <h4>Salud y cuidados</h4>
-                    <button type="button" (click)="editStep(4)">Editar</button>
-                  </header>
-                  <dl>
-                    <div>
-                      <dt>Ingreso fijo</dt>
-                      <dd>{{ yesNoLabel(form.care.hasStableIncome().value()) }}</dd>
-                    </div>
-                    <div>
-                      <dt>Emergencia veterinaria</dt>
-                      <dd>
-                        {{ yesNoLabel(form.care.canCoverVetEmergency().value()) }}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Experiencia anterior</dt>
-                      <dd>{{ form.care.previousPetsDeathContext().value() }}</dd>
-                    </div>
-                  </dl>
-                </article>
-                <article>
-                  <header>
-                    <h4>Seguridad y castración</h4>
-                    <button type="button" (click)="editStep(5)">Editar</button>
-                  </header>
-                  <dl>
-                    <div>
-                      <dt>Seguridad</dt>
-                      <dd>
-                        {{ safetyLabel(form.safety.homeSafetyStatus().value()) }}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Castración</dt>
-                      <dd>
-                        {{ yesNoLabel(form.safety.acceptsMandatoryNeutering().value()) }}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Comprobante</dt>
-                      <dd>
-                        {{ yesNoLabel(form.safety.commitsNeuteringProof().value()) }}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Seguimiento</dt>
-                      <dd>{{ yesNoLabel(form.safety.acceptsFollowUp().value()) }}</dd>
-                    </div>
-                  </dl>
-                </article>
-                <article>
-                  <header>
-                    <h4>Compromiso</h4>
-                    <button type="button" (click)="editStep(6)">Editar</button>
-                  </header>
-                  <dl>
-                    <div>
-                      <dt>Condición responsable</dt>
-                      <dd>Aceptada</dd>
-                    </div>
-                    <div>
-                      <dt>Largo plazo</dt>
-                      <dd>Aceptado</dd>
-                    </div>
-                  </dl>
-                </article>
+                      @for (question of questions; track question.key) {
+                        <div><dt>{{ questionLabel(question) }}</dt><dd>{{ answerText(question) }}</dd></div>
+                      }
+                    </dl>
+                  </article>
+                }
               </div>
               <div class="submit-note">
                 <app-icon name="info" class="size-5" />
@@ -923,7 +541,7 @@
                 >
                   Volver
                 </button>
-                <button class="primary-button" type="submit" [disabled]="submitting() || !canApply()">
+                <button class="primary-button" type="submit" [disabled]="submitting() || !availableSelectedCat()">
                   @if (submitting()) {
                     <span class="spinner" aria-hidden="true"></span> Enviando solicitud...
                   } @else {
@@ -951,7 +569,7 @@
           información, nos vamos a comunicar con vos.
         </p>
         <button class="secondary-button" type="button" (click)="startAnother()">
-          Completar otra solicitud
+          Volver a los michis
         </button>
       </section>
     }

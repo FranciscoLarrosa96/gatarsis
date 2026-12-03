@@ -22,6 +22,8 @@ import {
   adoptableCatSexLabel,
 } from '../../adoptions/core/adoption-display.utils';
 
+import { ADOPTION_STEP_LABELS, ADOPTION_STEPS, AdoptionAnswers, answerLabel } from '../../adoptions/core/adoption-questionnaire';
+
 type AdoptionTab = 'cats' | 'applications';
 type CatSort = 'displayOrder' | 'name' | 'updatedAt';
 
@@ -48,6 +50,21 @@ interface ConfirmedCatAction {
   styleUrls: ['./admin-pages.css', './admin-adoptions.component.css'],
 })
 export class AdminAdoptionsComponent implements OnInit {
+  expandedSections(answers: AdoptionAnswers) {
+    return ADOPTION_STEPS.map((questions, index) => ({
+      title: ADOPTION_STEP_LABELS[index],
+      rows: questions.flatMap((question) => {
+        const value = answers[question.key];
+        return value === undefined ? [] : [{
+          key: question.key,
+          question: question.label,
+          answer: answerLabel(question, value),
+          flagged: question.flag?.includes(String(value)),
+        }];
+      }),
+    }));
+  }
+
   private readonly api = inject(AdminApiService);
   readonly feedback = inject(AdminFeedbackService);
 

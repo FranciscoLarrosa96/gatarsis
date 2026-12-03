@@ -419,3 +419,10 @@
     transition: none;
   }
 }
+
+.application-flag {
+  display: inline-block;
+  margin-inline-start: 0.35rem;
+  font-size: 0.75rem;
+  text-decoration: underline;
+}

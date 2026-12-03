@@ -20,7 +20,6 @@ export class AdoptableCatsComponent {
   readonly error = input<string | null>(null);
 
   readonly catSelected = output<AdoptableCat>();
-  readonly withoutCatSelected = output<void>();
   readonly retryRequested = output<void>();
 
   catSexLabel(sex: AdoptableCat['sex']): string {

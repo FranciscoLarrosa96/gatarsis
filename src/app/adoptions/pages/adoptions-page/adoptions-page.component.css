@@ -23,75 +23,7 @@
 .adoptions-page dt,
 .adoptions-page dd {
   text-align: left;
-}
-
-.adoption-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.adoption-hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  content: '';
-  opacity: 0.42;
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-accent) 35%, transparent) 1.2px,
-    transparent 1.4px
-  );
-  background-size: 1.4rem 1.4rem;
-  mask-image: linear-gradient(90deg, transparent 20%, #000 72%, transparent);
-}
-
-.hero-inner {
-  display: grid;
-  max-width: 80rem;
-  min-height: 38rem;
-  margin: 0 auto;
-  padding: clamp(3.5rem, 7vw, 7rem) 1rem;
-  align-items: center;
-  gap: 3rem;
-}
-
-.hero-copy {
-  max-width: 46rem;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  color: var(--color-accent);
-  font-size: 0.75rem;
-  font-weight: 850;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.hero-copy h1 {
-  max-width: 13ch;
-  margin: 1rem 0 0;
-  font-size: clamp(2.75rem, 7vw, 5.7rem);
-  font-weight: 900;
-  letter-spacing: -0.055em;
-  line-height: 0.96;
-}
-
-.hero-copy h1 span {
-  color: var(--color-accent);
-}
-
-.hero-lead {
-  max-width: 38rem;
-  margin: 1.5rem 0 0;
-  color: var(--color-text-muted);
-  font-size: clamp(1.05rem, 2vw, 1.25rem);
-  line-height: 1.7;
+  hyphens: manual;
 }
 
 .primary-cta,
@@ -116,10 +48,6 @@
   box-shadow: 0 10px 25px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
-.primary-cta {
-  margin-top: 1.75rem;
-}
-
 .primary-cta:hover,
 .primary-button:hover:not(:disabled) {
   border-color: var(--color-accent-hover);
@@ -127,41 +55,6 @@
   transform: translateY(-1px);
 }
 
-.hero-note {
-  max-width: 40rem;
-  margin: 1.25rem 0 0;
-  color: var(--color-text-muted);
-  font-size: 0.82rem;
-  line-height: 1.6;
-}
-
-.indoor-card {
-  position: relative;
-  max-width: 30rem;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 33%, var(--color-border));
-  border-radius: 2rem;
-  padding: clamp(1.5rem, 4vw, 2.4rem);
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--color-card) 92%, var(--color-accent-soft)),
-    var(--color-card)
-  );
-  box-shadow: var(--shadow-elevated);
-}
-
-.indoor-card::after {
-  position: absolute;
-  right: -1.5rem;
-  bottom: -2.25rem;
-  width: 9rem;
-  height: 9rem;
-  border-radius: 50%;
-  content: '';
-  background: color-mix(in srgb, var(--color-accent-soft) 42%, transparent);
-}
-
-.indoor-icon,
 .step-heading > span,
 .success-card > span {
   display: grid;
@@ -172,68 +65,6 @@
   background: var(--color-accent);
   color: #fff;
   box-shadow: 0 8px 20px color-mix(in srgb, var(--color-accent) 25%, transparent);
-}
-
-.indoor-kicker {
-  margin: 1.4rem 0 0;
-  color: var(--color-accent);
-  font-size: 0.73rem;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.indoor-card h2 {
-  max-width: 14ch;
-  margin: 0.45rem 0 0;
-  font-size: clamp(1.7rem, 3vw, 2.35rem);
-  font-weight: 900;
-  line-height: 1.08;
-}
-
-.indoor-card > p:last-of-type {
-  position: relative;
-  z-index: 1;
-  margin: 1rem 0 0;
-  color: var(--color-text-muted);
-}
-
-.indoor-detail {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  margin-top: 1.4rem;
-  align-items: center;
-  gap: 0.7rem;
-  border-top: 1px solid var(--color-border);
-  padding-top: 1.1rem;
-  color: var(--color-accent);
-  font-size: 0.85rem;
-  font-weight: 750;
-}
-
-.hero-orb {
-  position: absolute;
-  z-index: -2;
-  border-radius: 50%;
-  pointer-events: none;
-  filter: blur(2px);
-}
-
-.hero-orb--one {
-  top: 12%;
-  right: 3%;
-  width: 16rem;
-  height: 16rem;
-  background: color-mix(in srgb, var(--color-accent-soft) 34%, transparent);
-}
-
-.hero-orb--two {
-  bottom: -7rem;
-  left: 42%;
-  width: 22rem;
-  height: 22rem;
-  background: color-mix(in srgb, var(--color-surface-strong) 48%, transparent);
 }
 
 .delivery-notice {
@@ -942,7 +773,6 @@ fieldset.conditional-panel {
   margin-top: 1.5rem;
 }
 
-:host-context(.dark) .indoor-card,
 :host-context(.dark) .form-shell,
 :host-context(.dark) .success-card {
   border-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
@@ -951,12 +781,7 @@ fieldset.conditional-panel {
     0 0 28px rgba(151, 92, 219, 0.08);
 }
 
-:host-context(.dark) .indoor-card {
-  background: linear-gradient(145deg, #2f2540, var(--color-card));
-}
-
 @media (min-width: 640px) {
-  .hero-inner,
   .questionnaire {
     padding-right: 1.5rem;
     padding-left: 1.5rem;
@@ -976,11 +801,6 @@ fieldset.conditional-panel {
 }
 
 @media (min-width: 900px) {
-  .hero-inner {
-    grid-template-columns: minmax(0, 1.2fr) minmax(22rem, 0.8fr);
-    padding-right: 2rem;
-    padding-left: 2rem;
-  }
   .form-shell {
     grid-template-columns: 15rem minmax(0, 1fr);
   }
@@ -1000,13 +820,6 @@ fieldset.conditional-panel {
 }
 
 @media (max-width: 639px) {
-  .hero-inner {
-    padding-top: 3rem;
-    padding-bottom: 3.5rem;
-  }
-  .indoor-card {
-    border-radius: 1.5rem;
-  }
   .questionnaire {
     padding-bottom: 4.5rem;
   }
@@ -1053,4 +866,70 @@ fieldset.conditional-panel {
     grid-template-columns: 1fr;
     gap: 0.15rem;
   }
+}
+
+.adoption-intro {
+  margin: 0 0 1.25rem;
+}
+.adoption-intro h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+.condition-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.condition-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+}
+.condition-list app-icon {
+  flex-shrink: 0;
+}
+.condition-list p {
+  margin-top: 0.3rem;
+}
+.form-group-title {
+  margin: 0.9rem 0 0;
+}
+.options--expanded {
+  flex-wrap: wrap;
+}
+.options--expanded input {
+  flex-shrink: 0;
+}
+.form-step > .field {
+  margin-top: 1.15rem;
+}
+.options--expanded label {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+@media (max-width: 540px) {
+  .options--expanded .long-option {
+    flex-basis: 100%;
+  }
+}
+.options--expanded label span,
+.review-grid dd {
+  overflow-wrap: anywhere;
+}
+.review-grid dd {
+  white-space: pre-wrap;
+}
+.answer-note {
+  margin-top: 0.6rem;
+}
+.flagged-answers {
+  padding-inline-start: 1.25rem;
+  margin: 0.75rem 0 0;
 }

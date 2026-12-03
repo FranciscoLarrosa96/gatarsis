@@ -1,3 +1,5 @@
+import type { AdoptionAnswers } from './adoption-questionnaire';
+
 export type YesNo = 'yes' | 'no';
 
 export type HousingType = 'owned' | 'rented' | 'other';
@@ -62,3 +64,19 @@ export interface AdoptionApplicationRequest {
 export interface AdoptionApplicationResponse {
   success: true;
 }
+
+export interface AdoptionApplicationV2 {
+  adoptableCatId: string;
+  submissionId: string;
+  conditionsVersion: string;
+  applicant: AdoptionApplicationRequest['applicant'];
+  answers: AdoptionAnswers;
+  website: string;
+}
+
+export type StoredAdoptionApplication =
+  | Omit<AdoptionApplicationRequest, 'website'>
+  | (Omit<AdoptionApplicationV2, 'website' | 'submissionId' | 'adoptableCatId'> & {
+      adoptableCatId?: string | null;
+      acceptedAt: string;
+    });
