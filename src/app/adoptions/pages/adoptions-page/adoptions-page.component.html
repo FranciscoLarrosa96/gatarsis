@@ -95,8 +95,8 @@
         <figcaption class="indoor-note">
           <span class="indoor-mark"><app-icon name="home" class="size-5" /></span>
           <span>
-            <strong>Solo hogares de interior</strong>
-            No se entrega ningún gato para vida en la calle ni con libre acceso al exterior.
+            <strong>{{ housingPreference.title }}</strong>
+            El acceso a espacios exteriores protegidos no excluye la adopción.
           </span>
         </figcaption>
       </figure>
@@ -187,6 +187,7 @@
               <li><app-icon [name]="condition.icon" class="size-5" /><strong>{{ condition.title }}</strong></li>
             }
           </ul>
+          <p><strong>{{ housingPreference.title }}:</strong> {{ housingPreference.description }}</p>
           <p><strong>Las adopciones de Gatarsis están destinadas exclusivamente a personas mayores de 18 años que puedan asumir la responsabilidad integral del cuidado del animal.</strong> Si bien el gato puede formar parte de una familia con niños, su alimentación, higiene, atención veterinaria y bienestar deberán estar siempre a cargo de un adulto responsable. Los animales no son juguetes ni regalos.</p>
         </aside>
       }
@@ -339,8 +340,8 @@
                   <aside class="indoor-inline">
                     <app-icon name="home" class="size-6" />
                     <div>
-                      <strong>¿Qué significa una adopción indoor?</strong>
-                      <p>La modalidad de adopción indoor implica que el gato no podrá tener acceso libre a la calle, techos, patios abiertos ni espacios exteriores sin protección adecuada. Los espacios al aire libre deberán estar debidamente acondicionados para evitar escapes y accidentes.</p>
+                      <strong>{{ housingPreference.title }}</strong>
+                      <p>{{ housingPreference.description }}</p>
                     </div>
                   </aside>
                 }
@@ -376,6 +377,7 @@
                           </li>
                         }
                       </ul>
+                      <p><strong>{{ housingPreference.title }}:</strong> {{ housingPreference.description }}</p>
                       <p>Un gato no es un regalo ni una etapa pasajera. Es un ser vivo que puede depender de vos durante los próximos 15 o 20 años, tanto en lo físico como en lo emocional.</p>
                     </article>
                     @if (flaggedQuestions().length) {

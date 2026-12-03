@@ -68,6 +68,36 @@ describe('AdoptionsPageComponent', () => {
     expect(fixture.nativeElement.querySelector('#adoption-form')).not.toBeNull();
   });
 
+  it('presents indoor living as a preference outside the mandatory conditions', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.indoor-note')?.textContent).toContain(
+      'El acceso a espacios exteriores protegidos no excluye la adopción.',
+    );
+
+    (page.querySelector('.cat-cta') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(page.querySelector('.adoption-intro')?.textContent).toContain('Preferimos hogares de interior');
+    expect(page.querySelector('.adoption-intro .condition-list')?.textContent).not.toContain(
+      'Preferimos hogares de interior',
+    );
+
+    component.currentStep.set(5);
+    fixture.detectChanges();
+    expect(page.querySelector('.form-step .indoor-inline')?.textContent).toContain(
+      'espacios exteriores si están protegidos',
+    );
+
+    component.currentStep.set(6);
+    fixture.detectChanges();
+    const terms = page.querySelector('[aria-labelledby="adoption-terms-title"]');
+    expect(terms?.textContent).toContain('Preferimos hogares de interior');
+    expect(terms?.querySelector('.condition-list')?.textContent).toContain('Castración obligatoria');
+    expect(terms?.querySelector('.condition-list')?.textContent).not.toContain(
+      'Preferimos hogares de interior',
+    );
+    expect(page.textContent).not.toContain('exclusivamente indoor');
+  });
+
   it('renders public cat cards with sex, calculated age and reserved state', () => {
     component.adoptableCats.set(cats);
     fixture.detectChanges();

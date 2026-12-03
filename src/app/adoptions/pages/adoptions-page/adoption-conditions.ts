@@ -1,13 +1,14 @@
 import { IconName } from '../../../shared/components/icon/icon.component';
 
+export const adoptionHousingPreference = {
+  title: 'Preferimos hogares de interior',
+  description: 'Priorizamos que el gato viva principalmente en el interior. Puede disfrutar de patios, balcones u otros espacios exteriores si están protegidos para evitar escapes y accidentes.',
+} as const;
+
 export const adoptionConditions: readonly { icon: IconName; title: string; description: string }[] = [
   {
     icon: 'check', title: 'Adoptantes mayores de edad',
     description: 'La responsabilidad del animal deberá recaer siempre sobre una persona adulta. Los niños pueden participar de su cuidado, pero no serán sus responsables principales.',
-  },
-  {
-    icon: 'home', title: 'Adopción exclusivamente indoor',
-    description: 'El gato deberá vivir en un entorno seguro, sin acceso libre al exterior. Las protecciones correspondientes deberán estar instaladas antes de su entrega.',
   },
   {
     icon: 'heart', title: 'Castración obligatoria',

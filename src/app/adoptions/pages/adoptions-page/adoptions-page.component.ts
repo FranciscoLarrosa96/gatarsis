@@ -42,7 +42,7 @@ import {
   answerLabel,
   collectAnswers,
 } from '../../core/adoption-questionnaire';
-import { adoptionConditions } from './adoption-conditions';
+import { adoptionConditions, adoptionHousingPreference } from './adoption-conditions';
 
 interface AdoptionFormModel {
   applicant: AdoptionApplicationV2['applicant'];
@@ -252,6 +252,7 @@ export class AdoptionsPageComponent implements OnInit {
   readonly stepLabels = ADOPTION_STEP_LABELS;
   readonly stepIcons = ['document', 'home', 'spark', 'stethoscope', 'shield', 'heart'] as const;
   readonly conditions = adoptionConditions;
+  readonly housingPreference = adoptionHousingPreference;
   readonly activeQuestions = computed(() => {
     const answers = this.model().answers;
     return this.steps.map((step) => step.filter((question) => !question.when || question.when(answers)));
