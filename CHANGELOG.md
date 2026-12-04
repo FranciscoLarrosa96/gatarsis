@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-04 · Adopciones y tarjetas públicas
+
+### Front
+
+- Al elegir un michi, la vista se desplaza hasta el cuestionario y el foco pasa a su título. «Cambiar michi» regresa a la tarjeta original y restaura el foco en su botón; si ya no está disponible, vuelve al título del listado.
+- El desplazamiento respeta la preferencia de movimiento reducido. Se agregaron pruebas de regresión para la selección, el retorno y el destino alternativo.
+- Las tarjetas de adopciones, casos de rescate y el premio de la rifa incorporan un componente visual reflectante reutilizable, con una alternativa estática cuando WebGL2 no está disponible.
+- Se renovó la presentación de las tarjetas y de la galería del premio de la rifa.
+
+### Documentación
+
+- Se incorporó `AGENTS.md` con la guía local del proyecto, sus reglas de negocio y las pautas de validación y privacidad.
+
 ## 2026-12-03 · Formulario preadoptivo
 
 Entrega coordinada de Gatarsis con el identificador `adopciones-2026-12-03`. La versión de las condiciones de adopción es `2026-12`.

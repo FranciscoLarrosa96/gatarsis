@@ -1,5 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import {
+  AfterRenderRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   Field,
   FormField,
@@ -105,6 +116,9 @@ const adoptionSchema = schema<AdoptionFormModel>((p) => {
 export class AdoptionsPageComponent implements OnInit {
   private readonly api = inject(AdoptionApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  private pendingCatFocus?: AfterRenderRef;
 
   readonly config = ADOPTION_CONFIG;
   readonly currentStep = signal(1);
@@ -220,14 +234,21 @@ export class AdoptionsPageComponent implements OnInit {
     if (this.selectedCat()?.id !== available.id) this.clearCatAnswer();
     this.selectedCat.set(available);
     this.submitted.set(false);
-    this.scrollToQuestionnaire();
+    this.focusCatDestination(() => this.host.querySelector<HTMLElement>('#questionnaire-title'));
   }
 
   changeCat(): void {
     if (this.submitting()) return;
+    const catId = this.selectedCat()?.id;
     this.clearCatAnswer();
     this.selectedCat.set(null);
-    this.scrollToCats();
+    this.focusCatDestination(() => {
+      const buttons = this.host.querySelectorAll<HTMLButtonElement>('button[data-cat-id]');
+      return (
+        Array.from(buttons).find((button) => button.dataset['catId'] === catId) ??
+        this.host.querySelector<HTMLElement>('#cats-title')
+      );
+    });
   }
 
   private clearCatAnswer(): void {
@@ -371,6 +392,24 @@ export class AdoptionsPageComponent implements OnInit {
 
   private focusHeading(): void {
     this.focusQuestion(this.reviewing() ? 'review-title' : 'adoption-step-title');
+  }
+
+  private focusCatDestination(resolveTarget: () => HTMLElement | null): void {
+    this.pendingCatFocus?.destroy();
+    this.pendingCatFocus = afterNextRender(
+      {
+        write: () => {
+          this.pendingCatFocus = undefined;
+          const target = resolveTarget();
+          if (!target) return;
+
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.focus({ preventScroll: true });
+          target.scrollIntoView?.({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'center' });
+        },
+      },
+      { injector: this.injector },
+    );
   }
 
   private toRequest(adoptableCatId: string): AdoptionApplicationV2 {

@@ -51,15 +51,10 @@
 }
 
 .cat-card {
+  display: flex;
   min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 1.5rem;
-  background: var(--color-card);
-  box-shadow: var(--shadow-soft);
   animation: cat-card-in 500ms both cubic-bezier(0.22, 1, 0.36, 1);
   animation-delay: calc(var(--card-index, 0) * 70ms);
-  transition: 220ms ease;
 }
 
 @keyframes cat-card-in {
@@ -69,17 +64,31 @@
   }
 }
 
-.cat-card:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-border));
-  box-shadow: var(--shadow-elevated);
-  transform: translateY(-3px);
+/* Placa metálica reflectiva (app-reflective-card): refleja la foto del michi. */
+.cat-plate {
+  --rc-pad: 0.6rem;
+  --rc-rim: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  flex: 1;
+  min-width: 0;
+}
+
+:host-context(.dark) .cat-plate {
+  --rc-rim: color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+.cat-plate-inner {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
 }
 
 .cat-photo {
   position: relative;
   overflow: hidden;
   aspect-ratio: 4 / 3;
+  border-radius: 1.1rem;
   background: var(--color-surface-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 
 .cat-photo img {
@@ -127,9 +136,16 @@
 
 .cat-copy {
   display: flex;
+  flex: 1;
   min-height: 17.5rem;
   flex-direction: column;
-  padding: 1.35rem;
+  margin-top: var(--rc-pad, 0.6rem);
+  border-radius: 1.1rem;
+  padding: 1.1rem;
+  /* Velo translúcido: el metal se intuye detrás, pero los reflejos no tapan el texto. */
+  background: color-mix(in srgb, var(--color-card) 80%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 6%, transparent);
+  backdrop-filter: blur(10px);
 }
 
 .cat-copy h3 {
@@ -277,6 +293,12 @@
 }
 
 .cat-card--skeleton {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 1.5rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-soft);
   pointer-events: none;
 }
 

@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { ReflectiveCardComponent } from '../../../shared/components/reflective-card/reflective-card.component';
 import { RevealOnScrollDirective } from '../../../shared/directives/reveal-on-scroll.directive';
 import {
   adoptableCatAgeLabel,
@@ -10,7 +11,7 @@ import { AdoptableCat } from '../../core/adoption.models';
 
 @Component({
   selector: 'app-adoptable-cats',
-  imports: [IconComponent, RevealOnScrollDirective],
+  imports: [IconComponent, ReflectiveCardComponent, RevealOnScrollDirective],
   templateUrl: './adoptable-cats.component.html',
   styleUrl: './adoptable-cats.component.css',
 })

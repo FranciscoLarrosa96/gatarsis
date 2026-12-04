@@ -2,13 +2,19 @@
   <div appReveal class="cats-heading">
     <div>
       <p class="eyebrow"><app-icon name="paw" class="size-4" /> Buscan una familia</p>
-      <h2 id="cats-title">{{ !loading() && !error() && !cats().length ? 'Cada adopción, una nueva historia' : 'Conocé a quienes esperan su hogar' }}</h2>
+      <h2 id="cats-title" tabindex="-1">
+        {{
+          !loading() && !error() && !cats().length
+            ? 'Cada adopción, una nueva historia'
+            : 'Conocé a quienes esperan su hogar'
+        }}
+      </h2>
       <p>
         @if (!loading() && !error() && !cats().length) {
           Cuando haya michis buscando una familia, vas a encontrarlos acá.
         } @else {
-        Cada historia es distinta. Conocelos y, si sentís que alguno puede formar parte de tu
-        familia, elegilo para completar su cuestionario de adopción.
+          Cada historia es distinta. Conocelos y, si sentís que alguno puede formar parte de tu
+          familia, elegilo para completar su cuestionario de adopción.
         }
       </p>
     </div>
@@ -39,46 +45,71 @@
       <span aria-hidden="true"><app-icon name="heart" class="size-6" /></span>
       <div>
         <h3>Por ahora no tenemos michis en adopción</h3>
-        <p>El cuestionario está pausado hasta que haya un michi disponible. Gracias por querer sumar una nueva historia a tu familia.</p>
-        <a class="secondary-button" href="/">Conocé otras formas de ayudar <app-icon name="arrow" class="size-4" /></a>
+        <p>
+          El cuestionario está pausado hasta que haya un michi disponible. Gracias por querer sumar
+          una nueva historia a tu familia.
+        </p>
+        <a class="secondary-button" href="/"
+          >Conocé otras formas de ayudar <app-icon name="arrow" class="size-4"
+        /></a>
       </div>
     </div>
   } @else {
     <div class="cats-grid">
       @for (cat of cats(); track cat.id; let index = $index) {
         <article class="cat-card" [style.--card-index]="index">
-          <div class="cat-photo">
-            @if (cat.imageUrl) {
-              <img
-                [src]="cat.imageUrl"
-                [alt]="cat.name + ', michi en adopción'"
-                loading="lazy"
-                decoding="async"
-              />
-            } @else {
-              <span class="cat-photo-placeholder" aria-hidden="true">
-                <app-icon name="paw" class="size-8" />
-              </span>
-            }
-            @if (cat.status === 'RESERVED') {
-              <span class="cat-status"><i></i> En proceso</span>
-            }
-          </div>
-          <div class="cat-copy">
-            <h3>{{ cat.name }}</h3>
-            <p class="cat-meta">
-              {{ catSexLabel(cat.sex) }} <span aria-hidden="true">·</span>
-              {{ catAgeLabel(cat.birthDate) }}
-            </p>
-            <p class="cat-description">{{ cat.shortDescription }}</p>
-            @if (cat.status === 'AVAILABLE') {
-              <button type="button" class="cat-cta" (click)="catSelected.emit(cat)">
-                Quiero adoptar a {{ cat.name }} <app-icon name="arrow" class="size-4" />
-              </button>
-            } @else {
-              <p class="cat-unavailable">Este michi ya está conociendo a una posible familia.</p>
-            }
-          </div>
+          <app-reflective-card
+            class="cat-plate"
+            [envSrc]="cat.imageUrl"
+            tint="#efe6ff"
+            [grayscale]="0.5"
+            [glare]="0.45"
+            [tiltStrength]="6"
+            [intro]="false"
+            [radius]="24"
+          >
+            <div class="cat-plate-inner">
+              <div class="cat-photo">
+                @if (cat.imageUrl) {
+                  <img
+                    [src]="cat.imageUrl"
+                    [alt]="cat.name + ', michi en adopción'"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                } @else {
+                  <span class="cat-photo-placeholder" aria-hidden="true">
+                    <app-icon name="paw" class="size-8" />
+                  </span>
+                }
+                @if (cat.status === 'RESERVED') {
+                  <span class="cat-status"><i></i> En proceso</span>
+                }
+              </div>
+              <div class="cat-copy">
+                <h3>{{ cat.name }}</h3>
+                <p class="cat-meta">
+                  {{ catSexLabel(cat.sex) }} <span aria-hidden="true">·</span>
+                  {{ catAgeLabel(cat.birthDate) }}
+                </p>
+                <p class="cat-description">{{ cat.shortDescription }}</p>
+                @if (cat.status === 'AVAILABLE') {
+                  <button
+                    type="button"
+                    class="cat-cta"
+                    [attr.data-cat-id]="cat.id"
+                    (click)="catSelected.emit(cat)"
+                  >
+                    Quiero adoptar a {{ cat.name }} <app-icon name="arrow" class="size-4" />
+                  </button>
+                } @else {
+                  <p class="cat-unavailable">
+                    Este michi ya está conociendo a una posible familia.
+                  </p>
+                }
+              </div>
+            </div>
+          </app-reflective-card>
         </article>
       }
     </div>

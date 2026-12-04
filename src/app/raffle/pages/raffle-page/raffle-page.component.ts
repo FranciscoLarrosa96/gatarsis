@@ -27,6 +27,7 @@ import { ClampedDescriptionDirective } from './clamped-description.directive';
 import { HeroMotionDirective } from '../../../features/home/hero-motion.directive';
 import { RevealOnScrollDirective } from '../../../shared/directives/reveal-on-scroll.directive';
 import { RaffleCheckoutContext, RaffleCheckoutStore } from '../../core/raffle-checkout.store';
+import { ReflectiveCardComponent } from '../../../shared/components/reflective-card/reflective-card.component';
 import {
   PublicRaffle,
   PublicRaffleNumber,
@@ -62,6 +63,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat('es-AR', {
     ClampedDescriptionDirective,
     HeroMotionDirective,
     RevealOnScrollDirective,
+    ReflectiveCardComponent,
   ],
   template: `
     <div class="flex min-h-dvh flex-col">
@@ -258,98 +260,117 @@ const dateTimeFormatter = new Intl.DateTimeFormat('es-AR', {
                 </div>
               </div>
 
-              <figure class="raffle-prize order-1 m-0 rounded-[2rem] border lg:order-2">
-                <span class="raffle-prize-badge">
-                  <app-icon name="gift" class="size-3.5" />
-                  Premio
-                </span>
-                @if (selectedPrizeImage(); as selectedImage) {
-                  @if (!isPrizeImageFailed(selectedImage.src)) {
-                    <button
-                      type="button"
-                      class="raffle-prize-main group"
-                      [disabled]="!imageLoaded()"
-                      [attr.aria-label]="
-                        'Ampliar imagen ' +
-                        (selectedPrizeImageIndex() + 1) +
-                        ' de ' +
-                        prizeImages().length +
-                        ' del premio ' +
-                        currentRaffle.prizeName
-                      "
-                      (click)="openPrizeGallery()"
-                    >
-                      @if (!imageLoaded()) {
-                        <span
-                          class="raffle-prize-skeleton animate-pulse bg-[var(--color-surface-strong)]"
-                          aria-hidden="true"
-                        ></span>
-                      }
-                      <img
-                        [src]="selectedImage.src"
-                        [alt]="selectedImage.alt"
-                        class="raffle-prize-image"
-                        [class.is-loaded]="imageLoaded()"
-                        (load)="imageLoaded.set(true)"
-                        (error)="markPrizeImageFailed(selectedImage.src)"
-                      />
-                      <span class="raffle-prize-zoom-trigger" aria-hidden="true">
-                        <app-icon name="expand" class="size-4" />
-                        Ampliar
-                      </span>
-                      @if (prizeImages().length > 1) {
-                        <span class="raffle-prize-counter" aria-hidden="true">
-                          {{ selectedPrizeImageIndex() + 1 }} / {{ prizeImages().length }}
-                        </span>
-                      }
-                    </button>
-                  } @else {
-                    <div class="raffle-prize-fallback">
-                      <app-icon name="gift" class="mx-auto size-14 text-[var(--color-accent)]" />
-                      <p class="mt-4 text-center font-black">{{ currentRaffle.prizeName }}</p>
-                      <small>No pudimos cargar esta imagen.</small>
-                    </div>
-                  }
-
-                  @if (prizeImages().length > 1) {
-                    <div
-                      class="raffle-prize-thumbnails"
-                      aria-label="Galería de imágenes del premio"
-                    >
-                      @for (image of prizeImages(); track image.src; let index = $index) {
+              <figure class="raffle-prize order-1 m-0 lg:order-2">
+                <app-reflective-card
+                  class="raffle-prize-card"
+                  [envSrc]="selectedPrizeImage()?.src"
+                  tint="#efe6ff"
+                  [grayscale]="0.55"
+                  [roughness]="0.3"
+                  [blurStrength]="6"
+                  [glare]="0.55"
+                  [tiltStrength]="8"
+                  [radius]="32"
+                >
+                  <div class="raffle-prize-stack">
+                    <span class="raffle-prize-badge">
+                      <app-icon name="gift" class="size-3.5" />
+                      Premio
+                    </span>
+                    @if (selectedPrizeImage(); as selectedImage) {
+                      @if (!isPrizeImageFailed(selectedImage.src)) {
                         <button
                           type="button"
-                          class="raffle-prize-thumbnail"
-                          [class.is-active]="selectedPrizeImageIndex() === index"
-                          [attr.aria-current]="selectedPrizeImageIndex() === index ? 'true' : null"
+                          class="raffle-prize-main group"
+                          [disabled]="!imageLoaded()"
                           [attr.aria-label]="
-                            'Ver imagen ' + (index + 1) + ' de ' + prizeImages().length
+                            'Ampliar imagen ' +
+                            (selectedPrizeImageIndex() + 1) +
+                            ' de ' +
+                            prizeImages().length +
+                            ' del premio ' +
+                            currentRaffle.prizeName
                           "
-                          (click)="selectPrizeImage(index)"
+                          (click)="openPrizeGallery()"
                         >
-                          @if (!isPrizeImageFailed(image.src)) {
-                            <img
-                              [src]="image.src"
-                              [alt]="''"
-                              loading="lazy"
-                              (error)="markPrizeImageFailed(image.src)"
-                            />
-                          } @else {
-                            <app-icon name="gift" class="size-5" />
+                          @if (!imageLoaded()) {
+                            <span
+                              class="raffle-prize-skeleton animate-pulse bg-[var(--color-surface-strong)]"
+                              aria-hidden="true"
+                            ></span>
                           }
-                          @if (selectedPrizeImageIndex() === index) {
-                            <span>Actual</span>
+                          <img
+                            [src]="selectedImage.src"
+                            [alt]="selectedImage.alt"
+                            class="raffle-prize-image"
+                            [class.is-loaded]="imageLoaded()"
+                            (load)="imageLoaded.set(true)"
+                            (error)="markPrizeImageFailed(selectedImage.src)"
+                          />
+                          <span class="raffle-prize-zoom-trigger" aria-hidden="true">
+                            <app-icon name="expand" class="size-4" />
+                            Ampliar
+                          </span>
+                          @if (prizeImages().length > 1) {
+                            <span class="raffle-prize-counter" aria-hidden="true">
+                              {{ selectedPrizeImageIndex() + 1 }} / {{ prizeImages().length }}
+                            </span>
                           }
                         </button>
+                      } @else {
+                        <div class="raffle-prize-fallback">
+                          <app-icon
+                            name="gift"
+                            class="mx-auto size-14 text-[var(--color-accent)]"
+                          />
+                          <p class="mt-4 text-center font-black">{{ currentRaffle.prizeName }}</p>
+                          <small>No pudimos cargar esta imagen.</small>
+                        </div>
                       }
-                    </div>
-                  }
-                } @else {
-                  <div class="raffle-prize-fallback">
-                    <app-icon name="gift" class="mx-auto size-14 text-[var(--color-accent)]" />
-                    <p class="mt-4 text-center font-black">{{ currentRaffle.prizeName }}</p>
+
+                      @if (prizeImages().length > 1) {
+                        <div
+                          class="raffle-prize-thumbnails"
+                          aria-label="Galería de imágenes del premio"
+                        >
+                          @for (image of prizeImages(); track image.src; let index = $index) {
+                            <button
+                              type="button"
+                              class="raffle-prize-thumbnail"
+                              [class.is-active]="selectedPrizeImageIndex() === index"
+                              [attr.aria-current]="
+                                selectedPrizeImageIndex() === index ? 'true' : null
+                              "
+                              [attr.aria-label]="
+                                'Ver imagen ' + (index + 1) + ' de ' + prizeImages().length
+                              "
+                              (click)="selectPrizeImage(index)"
+                            >
+                              @if (!isPrizeImageFailed(image.src)) {
+                                <img
+                                  [src]="image.src"
+                                  [alt]="''"
+                                  loading="lazy"
+                                  (error)="markPrizeImageFailed(image.src)"
+                                />
+                              } @else {
+                                <app-icon name="gift" class="size-5" />
+                              }
+                              @if (selectedPrizeImageIndex() === index) {
+                                <span>Actual</span>
+                              }
+                            </button>
+                          }
+                        </div>
+                      }
+                    } @else {
+                      <div class="raffle-prize-fallback">
+                        <app-icon name="gift" class="mx-auto size-14 text-[var(--color-accent)]" />
+                        <p class="mt-4 text-center font-black">{{ currentRaffle.prizeName }}</p>
+                      </div>
+                    }
                   </div>
-                }
+                </app-reflective-card>
               </figure>
             </div>
           </section>

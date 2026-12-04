@@ -33,8 +33,13 @@ describe('AdoptionsPageComponent', () => {
   let fixture: ComponentFixture<AdoptionsPageComponent>;
   let component: AdoptionsPageComponent;
   let http: HttpTestingController;
+  let prefersReducedMotion: boolean;
 
   beforeEach(() => {
+    prefersReducedMotion = false;
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: prefersReducedMotion && query === '(prefers-reduced-motion: reduce)',
+    }));
     TestBed.configureTestingModule({
       imports: [AdoptionsPageComponent],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -52,6 +57,7 @@ describe('AdoptionsPageComponent', () => {
     localStorage.clear();
     sessionStorage.clear();
     fixture.destroy();
+    vi.unstubAllGlobals();
   });
 
   it('takes visitors to the cats and opens the questionnaire only from an available cat card', () => {
@@ -128,6 +134,73 @@ describe('AdoptionsPageComponent', () => {
     fixture.detectChanges();
     expect(component.selectedCat()).toBeNull();
     expect(fixture.nativeElement.querySelector('#adoption-form')).toBeNull();
+  });
+
+  it.each([
+    { reducedMotion: false, behavior: 'smooth' },
+    { reducedMotion: true, behavior: 'instant' },
+  ])('focuses the questionnaire and returns to the selected card with $behavior scrolling', async ({
+    reducedMotion,
+    behavior,
+  }) => {
+    prefersReducedMotion = reducedMotion;
+    component.adoptableCats.set([{ ...cats[1], status: 'AVAILABLE' }, cats[0]]);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const selectButton = page.querySelectorAll<HTMLButtonElement>('.cat-cta')[1];
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    const scroll = vi.fn();
+    const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scroll,
+    });
+    try {
+      selectButton.click();
+      expect(page.querySelector('#questionnaire-title')).toBeNull();
+      await fixture.whenStable();
+
+      const title = page.querySelector('#questionnaire-title');
+      expect(title?.getAttribute('tabindex')).toBe('-1');
+      expect(document.activeElement).toBe(title);
+      expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+      expect(scroll).toHaveBeenLastCalledWith({ behavior, block: 'center' });
+      expect(scroll.mock.contexts.at(-1)).toBe(title);
+
+      page.querySelector<HTMLButtonElement>('.selected-cat button')!.click();
+      await fixture.whenStable();
+
+      expect(page.querySelector('#questionnaire-title')).toBeNull();
+      expect(document.activeElement).toBe(selectButton);
+      expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+      expect(scroll).toHaveBeenLastCalledWith({ behavior, block: 'center' });
+      expect(scroll.mock.contexts.at(-1)).toBe(selectButton);
+    } finally {
+      focus.mockRestore();
+      if (originalScroll) {
+        Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScroll);
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+      }
+    }
+  });
+
+  it('returns focus to the listing heading if the selected card loses its button', async () => {
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLButtonElement>('.cat-cta')!.click();
+    await fixture.whenStable();
+
+    page.querySelector<HTMLButtonElement>('.selected-cat button')!.click();
+    component.adoptableCats.set([
+      { ...cats[0], status: 'RESERVED' },
+      { ...cats[1], status: 'AVAILABLE' },
+    ]);
+    await fixture.whenStable();
+
+    const title = page.querySelector('#cats-title');
+    expect(title?.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(title);
+    expect(page.querySelectorAll('.cat-cta')).toHaveLength(1);
   });
 
   it('hides the questionnaire and disables the CTA while the collection is empty or fails', () => {
