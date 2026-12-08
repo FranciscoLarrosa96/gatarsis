@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { DONATION_CONFIG } from '../../core/config/donation.config';
 import { RescueCase } from '../../core/models/rescue-case.model';
 import { RescueCasesService } from '../../core/services/rescue-cases.service';
-import { formatArs } from '../../core/utils/format-ars';
+import { formatArsWithCents } from '../../core/utils/format-ars';
 import { PublicCommerceApiService } from '../../shop/core/public-commerce-api.service';
 import { PublicProduct } from '../../shop/core/commerce.models';
 import { selectCoverMedia } from '../../shop/core/product-media.util';
@@ -569,7 +569,7 @@ import { HeroMotionDirective } from './hero-motion.directive';
                 Deuda actual
               </p>
               <p
-                class="mt-2 whitespace-nowrap text-[2.6rem] font-black leading-none text-[var(--color-accent)] sm:text-6xl"
+                class="mt-2 whitespace-nowrap text-[clamp(1.625rem,8.5vw,3.75rem)] font-black leading-none text-[var(--color-accent)] md:text-[clamp(1.8rem,4.15vw,3.75rem)]"
               >
                 {{ formattedDebt }}
               </p>
@@ -753,7 +753,7 @@ export class HomePageComponent implements OnInit {
   protected readonly productsLoading = signal(true);
 
   protected readonly donationConfig = DONATION_CONFIG;
-  protected readonly formattedDebt = formatArs(DONATION_CONFIG.currentDebt);
+  protected readonly formattedDebt = formatArsWithCents(DONATION_CONFIG.currentDebt);
   private readonly highlightedCases = [
     'fenix',
     'gina',

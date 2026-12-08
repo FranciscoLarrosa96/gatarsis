@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 import { DONATION_CONFIG } from '../../../core/config/donation.config';
-import { formatArs } from '../../../core/utils/format-ars';
+import { formatArsWithCents } from '../../../core/utils/format-ars';
 
 @Component({
   selector: 'app-current-debt-card',
@@ -22,5 +22,5 @@ import { formatArs } from '../../../core/utils/format-ars';
   `,
 })
 export class CurrentDebtCardComponent {
-  protected readonly formattedDebt = formatArs(DONATION_CONFIG.currentDebt);
+  protected readonly formattedDebt = formatArsWithCents(DONATION_CONFIG.currentDebt);
 }

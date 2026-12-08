@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 import { DONATION_CONFIG } from '../../core/config/donation.config';
-import { formatArs } from '../../core/utils/format-ars';
+import { formatArsWithCents } from '../../core/utils/format-ars';
 import { AppFooterComponent } from '../../shared/components/app-footer/app-footer.component';
 import { AppHeaderComponent } from '../../shared/components/app-header/app-header.component';
 import { BottomNavigationComponent } from '../../shared/components/bottom-navigation/bottom-navigation.component';
@@ -288,9 +288,9 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
               </p>
               <p
                 [appCountUp]="config.currentDebt"
-                [countUpFormat]="formatArs"
+                [countUpFormat]="formatArsWithCents"
                 [countUpDelay]="450"
-                class="transparency-debt-amount mt-4 text-[clamp(2.6rem,5vw,4rem)] font-black leading-none tabular-nums text-[var(--color-accent)]"
+                class="transparency-debt-amount mt-4 text-[clamp(1.75rem,8vw,2.6rem)] font-black leading-none tabular-nums text-[var(--color-accent)] sm:text-[clamp(2.6rem,5vw,4rem)]"
               >
                 {{ formattedDebt }}
               </p>
@@ -437,6 +437,6 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 })
 export class TransparencyPageComponent {
   protected readonly config = DONATION_CONFIG;
-  protected readonly formattedDebt = formatArs(DONATION_CONFIG.currentDebt);
-  protected readonly formatArs = formatArs;
+  protected readonly formattedDebt = formatArsWithCents(DONATION_CONFIG.currentDebt);
+  protected readonly formatArsWithCents = formatArsWithCents;
 }

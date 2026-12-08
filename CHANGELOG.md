@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08 · Deuda veterinaria
+
+- Se actualizó la deuda total a $1.704.728,84. El importe se muestra con centavos en Inicio y en Dónde va tu ayuda.
+
 ## 2026-12-04 · Adopciones y tarjetas públicas
 
 ### Front
