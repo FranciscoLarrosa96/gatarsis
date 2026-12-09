@@ -57,10 +57,29 @@ describe('ProductDetailPageComponent variant pricing', () => {
     fixture.detectChanges();
     const notice = fixture.nativeElement.querySelector('[aria-label="Información de preventa y entrega"]') as HTMLElement;
     expect(notice).not.toBeNull();
-    expect(notice.textContent).toContain('plazo máximo de 10 días desde la compra');
+    expect(notice.textContent).toContain('plazo máximo de 15 días desde la compra');
     expect(notice.textContent).toContain('nos pondremos en contacto con vos para coordinar la entrega');
     const action = fixture.nativeElement.querySelector('.button-primary') as HTMLButtonElement;
     expect(notice.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows the shirt material and the 2 cm sizing advice before choosing a variant', () => {
+    component.product.set(makeStructuredProduct());
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const sizing = page.querySelector('[aria-label="Cómo elegir tu talle"]');
+    const sizeOptions = Array.from(page.querySelectorAll('fieldset')).find((fieldset) =>
+      fieldset.querySelector('legend')?.textContent?.trim() === 'Talle',
+    );
+    expect(page.textContent).toContain('Algodón peinado');
+    expect(sizing?.textContent).toContain('agregale 2 cm a la medida');
+    expect(sizeOptions).toBeDefined();
+    expect(sizing!.compareDocumentPosition(sizeOptions!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    component.product.set(product);
+    fixture.detectChanges();
+    expect(page.querySelector('[aria-label="Cómo elegir tu talle"]')).toBeNull();
+    expect(page.textContent).not.toContain('Algodón peinado');
   });
 
   it('uses effective legacy color attributes for swatches and never renders a SKU publicly', () => {

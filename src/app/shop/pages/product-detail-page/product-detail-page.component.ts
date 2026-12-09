@@ -56,6 +56,7 @@ import { PhotoSwipeService } from '../../../core/services/photo-swipe.service';
           No pudimos cargar este producto.
         </div>
       } @else if (product(); as item) {
+        @let isGatarsisShirt = item.slug === 'remera-gatarsis';
         <section class="mt-8 grid gap-10 lg:grid-cols-[1.05fr_.95fr]">
           <div>
             <button
@@ -114,6 +115,11 @@ import { PhotoSwipeService } from '../../../core/services/photo-swipe.service';
             @if (item.shortDescription) {
               <p class="mt-4 text-lg text-[var(--color-text-muted)]">{{ item.shortDescription }}</p>
             }
+            @if (isGatarsisShirt) {
+              <p class="mt-3 text-sm text-[var(--color-text-muted)]">
+                <strong>Material</strong> · Algodón peinado
+              </p>
+            }
             <p class="mt-6 text-2xl font-black">{{ priceLabel(item) }}</p>
 
             <aside
@@ -131,7 +137,7 @@ import { PhotoSwipeService } from '../../../core/services/photo-swipe.service';
                   Producto en preventa
                 </p>
                 <p class="mt-2 text-sm font-semibold leading-6 text-[var(--color-text)] sm:text-base">
-                  El producto estará disponible dentro de un plazo máximo de 10 días desde la compra.
+                  El producto estará disponible en un plazo máximo de 15 días desde la compra.
                 </p>
                 <p class="mt-2 text-sm leading-6 text-[var(--color-text-muted)]">
                   Una vez que esté listo, nos pondremos en contacto con vos para coordinar la entrega.
@@ -149,6 +155,24 @@ import { PhotoSwipeService } from '../../../core/services/photo-swipe.service';
                 </div>
               </div>
             </aside>
+
+            @if (isGatarsisShirt) {
+              <aside
+                class="mt-6 flex items-start gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-4"
+                aria-label="Cómo elegir tu talle"
+              >
+                <app-icon name="info" class="mt-0.5 size-5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+                <div class="min-w-0">
+                  <p class="text-sm font-extrabold">Cómo elegir tu talle</p>
+                  <p class="mt-1 text-sm leading-6 text-[var(--color-text-muted)]">
+                    Cuando calcules tu talle, tomá como referencia una remera que te quede bien y
+                    <strong>agregale 2 cm a la medida</strong>. Esto tiene en cuenta el leve
+                    encogimiento natural del algodón en el primer lavado y pequeñas variaciones de
+                    confección de fábrica.
+                  </p>
+                </div>
+              </aside>
+            }
 
             @if (usesStructuredAttributes(item)) {
               @for (key of structuredAttributeKeys(item); track key) {

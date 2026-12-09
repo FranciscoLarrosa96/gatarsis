@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08 · Preventa y talles de tienda
+
+- El plazo máximo de disponibilidad en preventa pasó a 15 días desde la compra.
+- La ficha de la remera indica que el material es algodón peinado y, antes de elegir el talle, recomienda sumar 2 cm a la medida de una remera que quede bien para contemplar el encogimiento del primer lavado y las variaciones de confección.
+
 ## 2026-12-08 · Deuda veterinaria
 
 - Se actualizó la deuda total a $1.704.728,84. El importe se muestra con centavos en Inicio y en Dónde va tu ayuda.
