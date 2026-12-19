@@ -8,6 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "prod": "ng build --configuration production --base-href \"/\" && node scripts/create-gh-pages-404.mjs",
+    "prod:campaign": "ng build --configuration production,campaign-release --base-href \"/\" && node scripts/create-gh-pages-404.mjs --campaign",
+    "deploy:campaign": "npm run prod:campaign && npx angular-cli-ghpages --dir=dist/rescatadosTandil/browser",
     "deploy": "npm run prod && npx angular-cli-ghpages --dir=dist/rescatadosTandil/browser"
   },
   "private": true,

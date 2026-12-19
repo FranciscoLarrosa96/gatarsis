@@ -81,6 +81,9 @@ export function auditActionLabel(action: string): string {
       RAFFLE_RESUMED: 'Rifa reanudada',
       RAFFLE_CLOSED: 'Rifa cerrada',
       RAFFLE_DRAWN: 'Ganador registrado',
+      CAMPAIGN_STATE_CHANGED: 'Estado de campaña actualizado',
+      CAMPAIGN_DEDICATION_MODERATED: 'Dedicatoria moderada',
+      CAMPAIGN_PUBLIC_NAME_WITHDRAWN: 'Nombre público retirado',
     }[action] ?? action
   );
 }

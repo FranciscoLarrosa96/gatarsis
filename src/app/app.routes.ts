@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './admin/core/admin.guard';
+import { campaignPreviewRoutes, campaignReviewEntry } from './solidarity-campaigns/campaign-preview.routes';
 
 export const routes: Routes = [
   {
@@ -24,6 +25,7 @@ export const routes: Routes = [
   },
   {
     path: '',
+    data: { campaignReview: campaignReviewEntry },
     loadComponent: () =>
       import('./features/home/home-page.component').then((m) => m.HomePageComponent),
   },
@@ -127,6 +129,7 @@ export const routes: Routes = [
     redirectTo: 'tienda',
     pathMatch: 'full',
   },
+  ...campaignPreviewRoutes,
   {
     path: '**',
     loadComponent: () =>

@@ -1,0 +1,385 @@
+<app-header [showCommerce]="false" />
+<main id="contenido">
+  @if (!env.release) {
+    <div class="preview-note">
+      Vista local de revisión ·
+      {{ env.checkoutEnabled ? 'Checkout de prueba' : 'Datos de prueba' }}
+    </div>
+  }
+  @if (detail()?.value; as campaign) {
+    <section class="hero wrap" aria-labelledby="campaign-title">
+      <div class="hero-copy">
+        <h1 id="campaign-title">
+          {{ titleParts()[0] }}
+          @if (titleParts()[1]) {
+            <span>{{ titleParts()[1] }}</span>
+          }
+        </h1>
+        <p class="lede">{{ campaign.description }}</p>
+        <p class="unit">
+          <app-icon name="heart" class="unit-icon" />
+          Cada corazón es un aporte de
+          <strong>{{ money(campaign.unitAmountInCents, campaign.currency) }}</strong>
+        </p>
+        <div class="hero-actions">
+          @if (checkoutAvailable()) {
+            <app-campaign-donation [campaign]="campaign" />
+          }
+          <a class="btn btn-secondary" [routerLink]="env.path" fragment="explorar">Explorar el mural</a>
+        </div>
+        @if (campaign.status === 'PAUSED') {
+          <p class="notice" role="status">La campaña está pausada por el momento.</p>
+        } @else if (campaign.status === 'CLOSED') {
+          <p class="notice" role="status">La campaña está cerrada. ¡Gracias a cada corazón!</p>
+        } @else if (!campaign.acceptingDonations) {
+          <p class="notice" role="status">La campaña está fuera del período de donaciones.</p>
+        } @else if (!checkoutAvailable()) {
+          <p class="notice" role="status">
+            Las donaciones online se habilitan muy pronto. Mientras tanto, podés recorrer el mural.
+          </p>
+        }
+      </div>
+
+      <figure class="mosaic" aria-labelledby="progress-title">
+        <div class="mosaic-stage" [class.reached]="goalReached()">
+          <app-campaign-art kind="sparkles" />
+          <app-heart-mosaic
+            [goal]="campaign.heartGoal"
+            [filled]="progress()?.value?.completedHearts ?? 0"
+            (pickPosition)="pickPosition($event)"
+          />
+          <app-campaign-art kind="cat" class="mosaic-cat" />
+          @if (progress()?.value?.extraHearts; as extra) {
+            <p class="mosaic-badge">+{{ extra }} adicionales</p>
+          }
+        </div>
+        <figcaption>
+          <h2 id="progress-title" class="sr-only">Recaudación de la campaña</h2>
+          @if (progress()?.value; as current) {
+            <div class="stats">
+              <p class="stat">
+                <b>{{ current.completedHearts }}</b>
+                <span>{{
+                  goalReached()
+                    ? 'corazones (meta: ' + campaign.heartGoal + ')'
+                    : 'de ' + campaign.heartGoal + ' corazones'
+                }}</span>
+              </p>
+              <p class="stat">
+                <b>{{ money(current.grossRaisedInCents, campaign.currency) }}</b>
+                <span>de {{ money(current.goalInCents, campaign.currency) }}</span>
+              </p>
+              <p class="stat">
+                <b>{{ percent() }}%</b>
+                <span>{{ goalReached() ? 'meta cumplida' : 'de la meta' }}</span>
+              </p>
+            </div>
+            <p class="stats-note">
+              @if (goalReached()) {
+                ¡Llegamos a los {{ campaign.heartGoal }} corazones!
+                @if (current.extraHearts) {
+                  Los {{ current.extraHearts }} adicionales también van a
+                  {{ campaign.surplusPurpose | lowercase }}.
+                }
+              } @else if (current.completedHearts === 0) {
+                El mural espera su primer corazón: se enciende en la punta.
+              } @else {
+                Cada punto es un corazón. Tocá el dibujo para ir a ese bloque.
+              }
+            </p>
+            <p class="stats-fine">Aportes confirmados vigentes, antes de comisiones.</p>
+            @if (progress()?.state === 'stale') {
+              <p class="stats-fine" role="status">
+                Mostramos el último progreso disponible.
+                <button type="button" class="link" (click)="refresh.update(increment)">
+                  Actualizar
+                </button>
+              </p>
+            }
+          } @else if (progress()?.state === 'error' || progress()?.state === 'missing') {
+            <p class="stats-note" role="status">
+              No pudimos consultar el progreso.
+              <button type="button" class="link" (click)="refresh.update(increment)">
+                Reintentar
+              </button>
+            </p>
+          } @else {
+            <p class="stats-note skeleton" role="status">Cargando el progreso…</p>
+          }
+        </figcaption>
+      </figure>
+    </section>
+
+    <app-campaign-art kind="paws" class="paws wrap" />
+
+    <section class="explore" id="explorar" aria-labelledby="explorar-titulo">
+      <div class="wrap">
+        <div class="explore-head">
+          <h2 id="explorar-titulo">Recorré el mural</h2>
+          <form class="find" (submit)="find($event, findInput)">
+            <label for="campaign-find" class="sr-only">Buscar un corazón por número</label>
+            <span aria-hidden="true">#</span>
+            <input
+              #findInput
+              id="campaign-find"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              autocomplete="off"
+              placeholder="Número de corazón"
+            />
+            <button type="submit" class="btn btn-secondary btn-sm">Buscar</button>
+          </form>
+        </div>
+
+        <div class="blocks" aria-label="Bloques del mural">
+          @for (block of blocks(); track block.page) {
+            <button
+              type="button"
+              class="block"
+              [attr.aria-pressed]="section() === 'MAIN' && page() === block.page"
+              [attr.aria-label]="
+                'Bloque ' + block.start + ' a ' + block.end + ': ' + block.count + ' de ' + block.size
+              "
+              (click)="selectBlock('MAIN', block.page)"
+            >
+              <span class="block-dots" aria-hidden="true" [style.--cols]="dotColumns()">
+                @for (on of block.dots; track $index) {
+                  <i [class.on]="on"></i>
+                }
+              </span>
+              <span class="block-label"
+                >{{ block.start }}-{{ block.end }}<small>{{ block.count }}/{{ block.size }}</small></span
+              >
+            </button>
+          }
+          @if (progress()?.value?.extraHearts; as extra) {
+            <button
+              type="button"
+              class="block block-extra"
+              [attr.aria-pressed]="section() === 'EXTRA'"
+              [attr.aria-label]="'Corazones adicionales: ' + extra"
+              (click)="selectBlock('EXTRA', 1)"
+            >
+              <span class="block-dots" aria-hidden="true" [style.--cols]="dotColumns()">
+                @for (on of extraDots(); track $index) {
+                  <i class="on"></i>
+                }
+              </span>
+              <span class="block-label">Adicionales<small>{{ extra }}</small></span>
+            </button>
+          }
+        </div>
+
+        <div class="explore-body">
+          <div>
+            @if (blockRange(); as range) {
+              <p class="block-title" id="bloque">
+                @if (section() === 'MAIN') {
+                  Lugares {{ range.start }} al {{ range.end }}
+                } @else {
+                  Adicionales {{ range.start }} al {{ range.end }}
+                }
+                <span>{{ range.filled }} de {{ range.size }} con corazón</span>
+              </p>
+            }
+            @if (mural()?.state === 'ready') {
+              <div class="cells" aria-label="Corazones del bloque seleccionado">
+                @for (slot of slots(); track slot.position) {
+                  @if (slot.heart; as item) {
+                    <a
+                      class="cell"
+                      [class.named]="item.dedication?.displayName"
+                      [class.msg]="item.dedication?.message"
+                      [class.extra]="item.section === 'EXTRA'"
+                      [attr.aria-current]="selectedNumber() === item.number ? 'true' : null"
+                      [routerLink]="env.path"
+                      [queryParams]="{ corazon: item.number }"
+                      fragment="bloque"
+                      [attr.aria-label]="'Corazón ' + item.number"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path [attr.d]="heartPath" />
+                      </svg>
+                      <span class="n" aria-hidden="true">{{ item.number }}</span>
+                    </a>
+                  } @else {
+                    <span
+                      class="cell empty"
+                      role="img"
+                      [attr.aria-label]="'Lugar ' + slot.position + ' disponible'"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path [attr.d]="heartPath" />
+                      </svg>
+                    </span>
+                  }
+                } @empty {
+                  <p class="cells-empty">Todavía no hay corazones adicionales.</p>
+                }
+              </div>
+              <ul class="legend" aria-label="Referencias">
+                <li><span class="cell named"><svg viewBox="0 0 24 24"><path [attr.d]="heartPath" /></svg></span>Con nombre</li>
+                <li><span class="cell"><svg viewBox="0 0 24 24"><path [attr.d]="heartPath" /></svg></span>Anónimo</li>
+                <li><span class="cell named msg"><svg viewBox="0 0 24 24"><path [attr.d]="heartPath" /></svg></span>Con dedicatoria</li>
+                <li><span class="cell empty"><svg viewBox="0 0 24 24"><path [attr.d]="heartPath" /></svg></span>Disponible</li>
+              </ul>
+            } @else if (mural()?.state === 'error' || mural()?.state === 'missing') {
+              <p class="cells-empty" role="status">
+                No pudimos cargar el mural.
+                <button type="button" class="link" (click)="refresh.update(increment)">
+                  Reintentar
+                </button>
+              </p>
+            } @else {
+              <div class="cells cells-loading" aria-hidden="true">
+                @for (cell of loadingCells(); track cell) {
+                  <span class="cell empty"></span>
+                }
+              </div>
+              <p class="sr-only" role="status">Cargando el mural…</p>
+            }
+          </div>
+
+          <aside
+            id="detalle-corazon"
+            class="detail"
+            [class.open]="selectedNumber()"
+            aria-live="polite"
+            aria-label="Detalle del corazón"
+          >
+            @if (selectedNumber()) {
+              <a
+                class="detail-close"
+                [routerLink]="env.path"
+                fragment="bloque"
+                aria-label="Cerrar detalle"
+                ><app-icon name="x"
+              /></a>
+            }
+            @if (heart()?.value; as item) {
+              @if (item.status === 'REVERSED') {
+                <p class="detail-kind">Histórico</p>
+                <p class="detail-num">#{{ item.number }}</p>
+                <p class="detail-text">
+                  Este corazón fue retirado. Conserva su número para siempre, pero ya no forma parte
+                  del mural vigente.
+                </p>
+              } @else {
+                <p class="detail-kind">
+                  {{ item.section === 'EXTRA' ? 'Corazón adicional' : 'Corazón donado' }}
+                </p>
+                <p class="detail-num">#{{ item.number }}</p>
+                <p class="detail-name">{{ item.dedication?.displayName || 'Anónimo' }}</p>
+                @if (item.dedication?.message; as message) {
+                  <blockquote>{{ message }}</blockquote>
+                }
+                @if (item.section === 'EXTRA') {
+                  <p class="detail-text">Llegó después de completar la meta y también suma.</p>
+                }
+              }
+            } @else if (heart()?.state === 'loading') {
+              <p class="detail-text">Buscando el corazón…</p>
+            } @else if (heart()?.state === 'missing') {
+              <p class="detail-num">#{{ selectedNumber() }}</p>
+              <p class="detail-text">Ese número todavía no fue asignado.</p>
+            } @else if (heart()?.state === 'error') {
+              <p class="detail-text">
+                No pudimos consultar ese corazón.
+                <button type="button" class="link" (click)="refresh.update(increment)">
+                  Reintentar
+                </button>
+              </p>
+            } @else {
+              <p class="detail-empty">
+                <strong>Elegí un corazón.</strong>
+                Vas a ver su número y, si quien lo sumó lo autorizó, su nombre y dedicatoria.
+              </p>
+            }
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="road" aria-labelledby="road-title">
+      <div class="wrap road-inner">
+        <h2 id="road-title">Camino a los {{ campaign.heartGoal }}</h2>
+        <ol class="milestones">
+          @for (stone of milestones(); track stone.target) {
+            <li [class.done]="stone.reached" [class.next]="stone.next">
+              <span class="mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path [attr.d]="heartPath" pathLength="1" /></svg>
+              </span>
+              <b>{{ stone.target }} corazones</b>
+              <span class="stone-label">{{ stone.label }}</span>
+              <span class="sr-only">{{ stone.reached ? 'Alcanzado' : 'Pendiente' }}</span>
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="why" aria-labelledby="why-title">
+      <div class="wrap why-grid">
+        <app-campaign-cases />
+        <div class="why-copy">
+          <h2 id="why-title">Por qué existe este mural</h2>
+          @for (paragraph of campaign.story; track $index) {
+            <p>{{ paragraph }}</p>
+          }
+          <dl class="facts">
+            <div>
+              <dt>Destino</dt>
+              <dd>{{ campaign.fundsPurpose }}</dd>
+            </div>
+            <div>
+              <dt>Qué suma el mural</dt>
+              <dd>Aportes confirmados vigentes, antes de comisiones</dd>
+            </div>
+            <div>
+              <dt>Después de la meta</dt>
+              <dd>{{ campaign.surplusPurpose }}</dd>
+            </div>
+            <div>
+              <dt>Alcance de la campaña</dt>
+              <dd>Buscamos reducir la deuda, sin garantizar que quede saldada</dd>
+            </div>
+          </dl>
+          <a class="link" routerLink="/donde-va-tu-ayuda">Conocé cómo usamos tu ayuda</a>
+          <div class="share">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="share(false)">
+              <app-icon name="share" class="btn-icon" /> Compartir
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="share(true)">
+              <app-icon name="copy" class="btn-icon" /> Copiar enlace
+            </button>
+            <a class="btn btn-secondary btn-sm" [href]="whatsapp()" target="_blank" rel="noopener noreferrer"
+              >WhatsApp</a
+            >
+          </div>
+          <p class="share-status" role="status">{{ shareStatus() }}</p>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <section class="wrap campaign-message" aria-live="polite">
+      @switch (detail()?.state) {
+        @case ('error') {
+          <h1>No pudimos cargar la campaña</h1>
+          <p>Revisá la conexión e intentá nuevamente.</p>
+          <button type="button" class="btn btn-secondary" (click)="refresh.update(increment)">
+            Reintentar
+          </button>
+        }
+        @case ('missing') {
+          <h1>Campaña no disponible</h1>
+          <p>Puede que todavía no esté publicada.</p>
+        }
+        @default {
+          <h1>Cargando campaña…</h1>
+          <div class="skeleton" aria-hidden="true"></div>
+        }
+      }
+    </section>
+  }
+</main>
+<app-footer />

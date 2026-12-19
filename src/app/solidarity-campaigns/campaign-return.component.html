@@ -1,0 +1,64 @@
+<app-header [showCommerce]="false" />
+<main id="contenido" class="wrap campaign-message">
+  <section class="return-card" aria-live="polite">
+    @if (confirmed()) {
+      <app-campaign-art kind="heartbeat" class="return-art" />
+    }
+    @switch (result().kind) {
+      @case ('loading') {
+        <h1>Estamos verificando tu aporte</h1>
+        <p>Consultando el estado con Gatarsis…</p>
+      }
+      @case ('disabled') {
+        <h1>Las donaciones online todavía no están habilitadas</h1>
+      }
+      @case ('missing') {
+        <h1>No encontramos un aporte para consultar</h1>
+        <p>Volvé desde la pestaña donde iniciaste el aporte.</p>
+      }
+      @case ('error') {
+        <h1>No pudimos consultar el estado</h1>
+        <button type="button" class="secondary" (click)="recheck()">Reintentar</button>
+      }
+      @case ('status') {
+        <h1>{{ label() }}</h1>
+        @if (donation(); as item) {
+          @if (confirmed() || item.status === 'PARTIALLY_REVERSED') {
+            <p class="receipt">
+              {{ item.heartNumbers.length }}
+              {{ item.heartNumbers.length === 1 ? 'corazón vigente' : 'corazones vigentes' }} ·
+              {{ money(item.balanceInCents, item.currency) }}
+            </p>
+            <div class="numbers">
+              @for (number of item.heartNumbers; track number) {
+                <a
+                  class="number-chip"
+                  [routerLink]="env.path"
+                  [queryParams]="{ corazon: number }"
+                  fragment="bloque"
+                  >#{{ number }}</a
+                >
+              }
+            </div>
+          }
+          @if (confirmed()) {
+            <div class="actions">
+              <button type="button" class="secondary" (click)="share()">Compartir campaña</button>
+              <button type="button" class="secondary" (click)="share(true)">Copiar enlace</button>
+              <a class="secondary" [href]="whatsapp" target="_blank" rel="noopener noreferrer"
+                >WhatsApp</a
+              >
+            </div>
+            <p role="status">{{ shareStatus() }}</p>
+          } @else {
+            <button type="button" class="secondary" (click)="recheck()">
+              Consultar nuevamente
+            </button>
+          }
+        }
+      }
+    }
+  </section>
+  <p class="return-back"><a class="primary" [routerLink]="env.path" fragment="explorar">Volver al mural</a></p>
+</main>
+<app-footer />

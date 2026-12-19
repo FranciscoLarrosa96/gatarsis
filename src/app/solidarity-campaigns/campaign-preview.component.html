@@ -1,0 +1,436 @@
+<app-header [showCommerce]="false" />
+
+<main id="contenido">
+  <div class="preview-note">
+    Vista de desarrollo · Datos simulados · Los aportes de prueba no generan cobros
+  </div>
+
+  <section class="campaign-hero wrap" aria-labelledby="campaign-title">
+    <div class="hero-copy">
+      <p class="overline"><span aria-hidden="true">♥</span> Campaña solidaria</p>
+      <h1 id="campaign-title">{{ campaign.title }}</h1>
+      <p class="hero-description">{{ campaign.description }}</p>
+      <div class="actions hero-actions">
+        <button #heroButton type="button" class="primary" (click)="start(donationDialog)">
+          <span aria-hidden="true">♥</span> Quiero sumar mi corazón
+        </button>
+        <a class="text-link" href="#mural">Explorar el mural <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+
+    <section class="hero-progress" aria-labelledby="progress-title">
+      <div class="progress-heading">
+        <div>
+          <h2 id="progress-title">Recaudación bruta de la campaña</h2>
+          <p class="amount">
+            {{ money(gross()) }} <span>de {{ money(campaign.goalInCents) }}&nbsp;ARS</span>
+          </p>
+        </div>
+        <strong class="percentage">{{ progress() }}%</strong>
+      </div>
+      <progress [value]="progress()" max="100" aria-label="Porcentaje de corazones completados">
+        {{ progress() }}%
+      </progress>
+      <div class="progress-notes">
+        <span
+          ><b>{{ completed() }}</b> de {{ campaign.heartGoal }} corazones</span
+        >
+        @if (remaining() > 0) {
+          <span>Faltan {{ remaining() }}</span>
+        } @else {
+          <span>¡Meta alcanzada! {{ completed() - campaign.heartGoal }} corazones extra</span>
+        }
+      </div>
+    </section>
+
+    <figure class="hero-photo">
+      <img [src]="campaign.media.hero.url" [alt]="campaign.media.hero.alt" fetchpriority="high" />
+      <figcaption>
+        <a [routerLink]="campaign.media.hero.caseUrl"
+          ><app-icon name="paw" /> {{ campaign.media.hero.caption }}</a
+        >
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="mural" id="mural" aria-labelledby="mural-title">
+    <div class="wrap mural-layout">
+      <div class="mural-intro">
+        <p class="overline"><span aria-hidden="true">♥</span> El mural solidario</p>
+        <h2 id="mural-title">Cada corazón cuenta.</h2>
+        <p>
+          El mural se llena cuando se acreditan los aportes. Explorá los bloques para ver cuántos
+          corazones se sumaron y leer sus dedicatorias.
+        </p>
+        <div class="heart-overview" aria-hidden="true">
+          @for (cell of overview; track $index) {
+            <span
+              [class.overview-filled]="
+                cell === '1' && cellCountFromBottom[$index] <= (overviewHearts * progress()) / 100
+              "
+            >
+              @if (cell === '1') {
+                ♥
+              }
+            </span>
+          }
+        </div>
+        <p class="unit-note">
+          <span aria-hidden="true">♥</span> Cada corazón representa
+          {{ money(campaign.unitAmountInCents) }} ARS.
+        </p>
+      </div>
+
+      <div class="mural-panel">
+        <div class="mural-controls">
+          <label for="heart-block">Bloque del mural</label>
+          <select id="heart-block" (change)="changeBlock($any($event.target).value)">
+            @for (option of blocks(); track option) {
+              <option [value]="option" [selected]="option === block()">
+                Bloque {{ option }} de {{ blocks().length }}
+              </option>
+            }
+          </select>
+        </div>
+        <p class="block-progress">
+          {{ blockCompleted() }} de {{ blockEnd() - blockStart() + 1 }} corazones completados en
+          este bloque
+        </p>
+        <div class="legend">
+          <span><span aria-hidden="true">♡</span> Disponible</span>
+          <span><span aria-hidden="true">♥</span> Donado</span>
+        </div>
+
+        <div class="heart-grid" role="group" aria-label="Corazones de la página actual">
+          @for (number of visibleHearts(); track number) {
+            <button
+              type="button"
+              class="heart-cell"
+              [class.filled]="number <= completed()"
+              [class.just-added]="receipt() && number >= receipt()!.from && number <= receipt()!.to"
+              [id]="'heart-' + number"
+              [tabIndex]="number === tabHeart() ? 0 : -1"
+              [attr.aria-pressed]="number === selectedHeart()"
+              [attr.aria-label]="
+                'Corazón ' +
+                heartNumber(number) +
+                (number <= completed() ? ', donado' : ', disponible')
+              "
+              (click)="selectedHeart.set(number)"
+              (keydown)="moveHeart($event, number)"
+            >
+              <span aria-hidden="true">{{ number <= completed() ? '♥' : '♡' }}</span>
+              <small>{{ heartNumber(number) }}</small>
+            </button>
+          }
+        </div>
+
+        <div class="mural-pages" aria-label="Páginas del bloque">
+          <button
+            type="button"
+            class="secondary"
+            [disabled]="page() === 0"
+            (click)="changePage(page() - 1)"
+          >
+            Anterior
+          </button>
+          <span> {{ page() + 1 }} / {{ pageCount() }}</span>
+          <button
+            type="button"
+            class="secondary"
+            [disabled]="page() + 1 >= pageCount()"
+            (click)="changePage(page() + 1)"
+          >
+            Siguiente
+          </button>
+        </div>
+
+        <div class="heart-detail">
+          <div aria-live="polite">
+            <h3>Corazón #{{ heartNumber(selectedHeart()) }}</h3>
+            @if (selectedHeart() <= completed()) {
+              <p>{{ dedication()?.displayName || 'Donante anónimo' }}</p>
+              @if (dedication()?.message; as message) {
+                <blockquote>«{{ message }}»</blockquote>
+              }
+            } @else {
+              <p>Este corazón todavía está esperando a alguien que lo haga latir.</p>
+            }
+          </div>
+          @if (selectedHeart() > completed()) {
+            <button type="button" class="text-link" (click)="start(donationDialog)">
+              Sumar mi corazón <span aria-hidden="true">→</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap story" aria-labelledby="story-title">
+    <div>
+      <p class="overline"><span aria-hidden="true">♥</span> El destino de tu aporte</p>
+      <h2 id="story-title">Ayudanos a seguir cuidándolos.</h2>
+    </div>
+    <div class="story-copy">
+      @for (paragraph of campaign.story; track paragraph) {
+        <p>{{ paragraph }}</p>
+      }
+      <a class="text-link" routerLink="/donde-va-tu-ayuda"
+        >Conocé cómo usamos tu ayuda <span aria-hidden="true">→</span></a
+      >
+    </div>
+  </section>
+
+  <section class="journey" aria-label="Hitos y actividad de la campaña">
+    <div class="wrap journey-layout">
+      <div>
+        <h2>El camino hacia la meta</h2>
+        <ol class="milestones">
+          @for (milestone of campaign.milestones; track milestone.heartCount) {
+            <li [class.reached]="completed() >= milestone.heartCount">
+              <span aria-hidden="true">{{ completed() >= milestone.heartCount ? '✓' : '♡' }}</span>
+              <div>
+                <b>{{ milestone.label }}</b>
+                <small
+                  >{{ milestone.heartCount }} corazones ·
+                  {{ completed() >= milestone.heartCount ? 'Alcanzado' : 'Pendiente' }}</small
+                >
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
+      <div>
+        <h2>Actividad reciente de prueba</h2>
+        <ul class="activity">
+          @for (entry of recentActivity(); track entry.from) {
+            <li>
+              <span aria-hidden="true">♥</span> {{ entry.displayName || 'Un donante anónimo' }} sumó
+              {{ entry.to - entry.from + 1 }}
+              {{ entry.to === entry.from ? 'corazón' : 'corazones' }}.
+            </li>
+          } @empty {
+            <li>Toda gran historia comienza con un primer corazón.</li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="mobile-action" [hidden]="!showMobileAction()">
+    <button type="button" class="primary" (click)="start(donationDialog)">
+      <span aria-hidden="true">♥</span> Quiero sumar mi corazón
+    </button>
+  </div>
+</main>
+
+<app-footer />
+
+<dialog #donationDialog aria-labelledby="donation-title" class="donation-dialog">
+  <div class="dialog-inner">
+    <div class="dialog-header">
+      <p class="overline"><span aria-hidden="true">♡</span> Aporte de prueba</p>
+      <button
+        type="button"
+        class="close-button"
+        aria-label="Cerrar"
+        (click)="donationDialog.close()"
+      >
+        <app-icon name="x" />
+      </button>
+    </div>
+
+    @switch (stage()) {
+      @case ('amount') {
+        <h2 id="donation-title" tabindex="-1">¿Cuántos corazones querés sumar?</h2>
+        <p>Cada corazón representa {{ money(campaign.unitAmountInCents) }} ARS.</p>
+        <form (submit)="continueAmount($event)">
+          <div class="quick-amounts" aria-label="Cantidades sugeridas">
+            @for (choice of quickAmounts; track choice) {
+              <button
+                type="button"
+                class="secondary"
+                [attr.aria-pressed]="choice === count()"
+                (click)="quantity.set(choice.toString())"
+              >
+                <strong>{{ choice }} <span aria-hidden="true">♡</span></strong>
+                <small>{{ money(choice * campaign.unitAmountInCents) }}</small>
+              </button>
+            }
+          </div>
+          <label for="heart-count">Cantidad de corazones</label>
+          <input
+            id="heart-count"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            [max]="campaign.maxQuantity"
+            step="1"
+            [value]="quantity()"
+            required
+            (input)="quantity.set($any($event.target).value)"
+          />
+          <p class="total" aria-live="polite">
+            Total <strong>{{ validQuantity() ? money(total()) : '—' }}</strong>
+          </p>
+          <button class="primary full-width" type="submit" [disabled]="!validQuantity()">
+            Continuar
+          </button>
+        </form>
+      }
+      @case ('recognition') {
+        <h2 id="donation-title" tabindex="-1">Dejá tu huella</h2>
+        <p>Podés dejar unas palabras en el mural o aportar de forma anónima.</p>
+        <form (submit)="continueRecognition($event)">
+          <label class="checkbox"
+            ><input
+              type="checkbox"
+              [checked]="anonymous()"
+              (change)="anonymous.set($any($event.target).checked)"
+            />
+            Donar de forma anónima</label
+          >
+          @if (!anonymous()) {
+            <label for="donor-name">Nombre o apodo (opcional)</label>
+            <input
+              id="donor-name"
+              [value]="displayName()"
+              maxlength="60"
+              (input)="displayName.set($any($event.target).value)"
+            />
+            <label class="checkbox"
+              ><input
+                type="checkbox"
+                [checked]="publishName()"
+                (change)="publishName.set($any($event.target).checked)"
+              />
+              Autorizo publicar mi nombre o apodo</label
+            >
+          }
+          <label for="dedication">Dedicatoria (opcional)</label>
+          <textarea
+            id="dedication"
+            [value]="message()"
+            [maxLength]="campaign.messageMaxLength"
+            rows="3"
+            aria-describedby="message-length"
+            (input)="message.set($any($event.target).value)"
+          ></textarea>
+          <small id="message-length"
+            >{{ message().length }} / {{ campaign.messageMaxLength }} caracteres</small
+          >
+          <label class="checkbox"
+            ><input
+              type="checkbox"
+              [checked]="publishMessage()"
+              (change)="publishMessage.set($any($event.target).checked)"
+            />
+            Autorizo publicar mi dedicatoria después de la moderación</label
+          >
+          <div class="actions dialog-actions">
+            <button type="button" class="secondary" (click)="goTo('amount')">Volver</button>
+            <button type="submit" class="primary">Revisar aporte</button>
+          </div>
+        </form>
+      }
+      @case ('summary') {
+        <h2 id="donation-title" tabindex="-1">Revisá tu aporte</h2>
+        <dl class="summary">
+          <div>
+            <dt>Corazones</dt>
+            <dd>{{ count() }}</dd>
+          </div>
+          <div>
+            <dt>Valor por corazón</dt>
+            <dd>{{ money(campaign.unitAmountInCents) }} ARS</dd>
+          </div>
+          <div>
+            <dt>Reconocimiento</dt>
+            <dd>
+              {{
+                !anonymous() && publishName() && displayName().trim()
+                  ? displayName().trim()
+                  : 'Anónimo'
+              }}
+            </dd>
+          </div>
+          @if (publishMessage() && message().trim()) {
+            <div>
+              <dt>Dedicatoria pendiente de moderación</dt>
+              <dd>{{ message().trim() }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Medio de pago</dt>
+            <dd>Checkout simulado</dd>
+          </div>
+          <div class="total">
+            <dt>Total</dt>
+            <dd>{{ money(total()) }} ARS</dd>
+          </div>
+        </dl>
+        <label for="simulation-outcome">Estado del pago simulado</label>
+        <select
+          id="simulation-outcome"
+          [value]="outcome()"
+          (change)="chooseOutcome($any($event.target).value)"
+        >
+          <option value="CONFIRMED">Confirmado</option>
+          <option value="VERIFYING">En verificación</option>
+          <option value="PENDING">Pendiente</option>
+          <option value="REJECTED">Rechazado</option>
+          <option value="CANCELED">Cancelado</option>
+          <option value="EXPIRED">Vencido</option>
+          <option value="ERROR">Error recuperable</option>
+        </select>
+        <div class="actions dialog-actions">
+          <button type="button" class="secondary" (click)="goTo('recognition')">Volver</button>
+          <button type="button" class="primary" (click)="simulatePayment()">
+            Simular donación
+          </button>
+        </div>
+      }
+      @case ('result') {
+        <h2 id="donation-title" tabindex="-1">{{ outcomes[outcome()].title }}</h2>
+        <p>{{ outcomes[outcome()].description }}</p>
+        @if (receipt(); as donation) {
+          <p class="receipt">
+            <span aria-hidden="true">♥</span> {{ donation.to - donation.from + 1 }}
+            {{ donation.to === donation.from ? 'corazón' : 'corazones' }} · {{ money(total()) }} ARS
+          </p>
+          <p>
+            {{ donation.to === donation.from ? 'Corazón' : 'Corazones' }} #{{
+              heartNumber(donation.from)
+            }}
+            @if (donation.to !== donation.from) {
+              a #{{ heartNumber(donation.to) }}
+            }
+          </p>
+          <div class="actions dialog-actions">
+            <button
+              type="button"
+              class="primary"
+              (click)="showHeart(donationDialog, donation.from)"
+            >
+              Ver aporte en el mural
+            </button>
+            <button type="button" class="secondary" (click)="share()">Compartir mi aporte</button>
+            <button type="button" class="text-link" (click)="copyLink()">Copiar enlace</button>
+            <a class="text-link" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer"
+              >WhatsApp ↗</a
+            >
+          </div>
+          <p class="share-status" role="status">{{ shareStatus() }}</p>
+        } @else {
+          <div class="actions dialog-actions">
+            <button type="button" class="primary" (click)="goTo('summary')">
+              Volver a simular
+            </button>
+            <button type="button" class="secondary" (click)="donationDialog.close()">Cerrar</button>
+          </div>
+        }
+      }
+    }
+  </div>
+</dialog>

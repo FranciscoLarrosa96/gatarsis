@@ -32,3 +32,15 @@
 - Conservá los tokens de acceso y refresh del admin en memoria de la pestaña. Mantené las rutas operativas bajo el guard y el encabezado de autorización acotado a las solicitudes de la API admin que lo requieren.
 - Tratá los contactos, respuestas, detalles del hogar y material de seguimiento de adopciones como privados. Reservá la lectura de solicitudes al panel protegido y excluí estos datos de persistencia del navegador, registros, capturas y fixtures. El carrito y el contexto de checkout de tienda usan almacenamiento local. La rifa conserva su contexto de checkout en almacenamiento de sesión. Mantené esos contextos limitados a lo necesario para sus flujos.
 - Los contratos y salvaguardas del cliente se comprueban en servicios, modelos y pruebas del repositorio. La retención de solicitudes y los controles efectivos del servicio desplegado quedan sin verificar con estas fuentes.
+
+## Spec-Driven Development
+
+- Antes de implementar una funcionalidad, consultá su especificación y documentación técnica, verificá `implementation-status.md` y revisá las tareas pendientes en `tasks.md`. Si falta una especificación, documentá el alcance y los criterios de aceptación con el nivel de detalle que requiera el cambio.
+- Registrá las decisiones arquitectónicas y de negocio relevantes en `decisions.md`. Cuando cambien los requisitos, actualizá la especificación, los criterios afectados y el contrato aplicable junto con el cambio.
+- Mantené sincronizados el contrato de API, los DTO del backend, los tipos y adaptadores del frontend y sus pruebas. Para cambios coordinados, enlazá la revisión del otro repositorio y anotá el orden de entrega si importa. Conservá compatibilidad durante el despliegue o acordá una transición antes de cambiar el contrato.
+- Marcá una tarea como completada solo tras implementarla y verificarla. Una funcionalidad se considera terminada al cumplir sus criterios de aceptación y registrar la evidencia.
+- Al cerrar cada fase, actualizá los documentos afectados, `tasks.md` e `implementation-status.md`. Dejá implementaciones, verificaciones, pendientes, decisiones abiertas y el próximo paso en el repositorio para que otro agente pueda continuar desde ahí.
+
+### Documentación compartida
+
+Las especificaciones que cruzan frontend y backend se mantienen en `specs/<funcionalidad>/` del repositorio `gatarsisBack`. Usá el [índice de especificaciones](docs/specs/README.md) para ubicar la fuente canónica. Actualizala desde el checkout backend cuando un cambio del frontend afecte requisitos, tareas, estado o contratos. Si solo tenés acceso al frontend, registrá la coordinación pendiente junto con el cambio y evitá introducir contratos divergentes.

@@ -1,7 +1,8 @@
 import { NgOptimizedImage } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { DONATION_CONFIG } from '../../core/config/donation.config';
 import { RescueCase } from '../../core/models/rescue-case.model';
@@ -17,6 +18,7 @@ import { CopyAliasButtonComponent } from '../../shared/components/copy-alias-but
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 import { HeroMotionDirective } from './hero-motion.directive';
+import type { CampaignDetail, CampaignEnvironment } from '../../solidarity-campaigns/campaign-api';
 
 @Component({
   selector: 'app-home-page',
@@ -504,6 +506,9 @@ import { HeroMotionDirective } from './hero-motion.directive';
               Rescatar es apenas el comienzo. Cada paso que sigue los acerca más a la oportunidad de
               volver a empezar.
             </p>
+            @if (campaignReview(); as campaign) {
+              <a class="mt-4 inline-flex font-semibold underline" [routerLink]="campaign.path">{{ campaign.title }}</a>
+            }
           </div>
 
           <div class="hero-art-layer relative hidden min-w-0 md:block">
@@ -748,9 +753,12 @@ import { HeroMotionDirective } from './hero-motion.directive';
 export class HomePageComponent implements OnInit {
   private readonly casesService = inject(RescueCasesService);
   private readonly commerceApi = inject(PublicCommerceApiService);
+  private readonly http = inject(HttpClient, { optional: true });
+  private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
   private readonly products = signal<PublicProduct[]>([]);
   protected readonly productsLoading = signal(true);
+  protected readonly campaignReview = signal<{ title: string; path: string } | null>(null);
 
   protected readonly donationConfig = DONATION_CONFIG;
   protected readonly formattedDebt = formatArsWithCents(DONATION_CONFIG.currentDebt);
@@ -775,6 +783,16 @@ export class HomePageComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    const review = this.route?.snapshot.data['campaignReview'] as CampaignEnvironment | null | undefined;
+    if (review && this.http) {
+      const url = review.apiBase + '/campaigns/' + encodeURIComponent(review.slug);
+      this.http.get<CampaignDetail>(url).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (campaign) => {
+          if (campaign.status === 'ACTIVE') this.campaignReview.set({ title: campaign.title, path: review.path });
+        },
+        error: () => this.campaignReview.set(null),
+      });
+    }
     this.commerceApi.products().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (products) => {
         this.products.set(products);

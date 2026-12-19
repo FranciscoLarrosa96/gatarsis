@@ -1,0 +1,8 @@
+{
+  "/api/v1/campaigns/**": {
+    "target": "http://127.0.0.1:4310"
+  },
+  "/api/v1/campaign-payments/**": {
+    "target": "http://127.0.0.1:4310"
+  }
+}

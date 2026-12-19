@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './core/admin.guard';
 import { AdminShellComponent } from './layout/admin-shell.component';
+import { ADMIN_CAMPAIGN_ROUTES } from './pages/campaign/admin-campaign.routes';
 
 export const ADMIN_ROUTES: Routes = [
   {
@@ -116,6 +117,7 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () =>
           import('./pages/admin-audit.component').then((m) => m.AdminAuditComponent),
       },
+      ...ADMIN_CAMPAIGN_ROUTES,
     ],
   },
 ];

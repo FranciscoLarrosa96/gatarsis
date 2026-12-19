@@ -1,0 +1,215 @@
+@if (enabled()) {
+  <button type="button" class="primary open-button" (click)="open(dialog)">
+    <app-icon name="heart" class="open-icon" /> Sumá tu corazón
+  </button>
+}
+<dialog
+  #dialog
+  class="donation-dialog"
+  aria-labelledby="campaign-donation-title"
+  (cancel)="busy() && $event.preventDefault()"
+  (click)="closeOnBackdrop($event, dialog)"
+>
+  <div class="dialog-inner">
+    <div class="dialog-header">
+      <p class="steps" aria-hidden="true">
+        <span [class.on]="true"></span>
+        <span [class.on]="stage() !== 'amount'"></span>
+        <span [class.on]="stage() === 'summary'"></span>
+      </p>
+      <button
+        type="button"
+        class="close-button"
+        aria-label="Cerrar"
+        [disabled]="busy()"
+        (click)="dialog.close()"
+      >
+        <app-icon name="x" />
+      </button>
+    </div>
+    @switch (stage()) {
+      @case ('amount') {
+        <h2 id="campaign-donation-title" tabindex="-1">¿Cuántos corazones querés sumar?</h2>
+        <div class="glow" aria-live="polite">
+          <p class="glow-hearts" aria-hidden="true">
+            @for (item of previewHearts(); track $index) {
+              <app-icon name="heart" />
+            }
+            @if (valid() && count() > previewHearts().length) {
+              <span>+{{ count() - previewHearts().length }}</span>
+            }
+          </p>
+          <p class="glow-text">
+            @if (valid()) {
+              {{ count() === 1 ? 'Se enciende 1 corazón' : 'Se encienden ' + count() + ' corazones' }}
+              en el mural cuando se acredite el pago.
+            } @else {
+              Elegí un número entero de corazones.
+            }
+          </p>
+        </div>
+        <form (submit)="$event.preventDefault(); valid() && go('recognition')">
+          <div class="quick-amounts" aria-label="Cantidades sugeridas">
+            @for (choice of suggested(); track choice) {
+              <button
+                type="button"
+                class="secondary chip"
+                [attr.aria-pressed]="count() === choice"
+                (click)="quantity.set(choice.toString())"
+              >
+                <b>{{ choice }}</b><span>{{ choice === 1 ? 'corazón' : 'corazones' }}</span>
+              </button>
+            }
+          </div>
+          <label for="campaign-quantity">Otra cantidad</label>
+          <div class="stepper">
+            <button
+              type="button"
+              class="secondary"
+              aria-label="Restar un corazón"
+              [disabled]="!valid() || count() <= 1"
+              (click)="quantity.set((count() - 1).toString())"
+            >
+              <app-icon name="minus" />
+            </button>
+            <input
+              id="campaign-quantity"
+              type="number"
+              required
+              min="1"
+              [max]="campaign().maxOnlineQuantity"
+              step="1"
+              inputmode="numeric"
+              aria-describedby="campaign-quantity-help"
+              [attr.aria-invalid]="!valid()"
+              [value]="quantity()"
+              (input)="quantity.set($any($event.target).value)"
+            />
+            <button
+              type="button"
+              class="secondary"
+              aria-label="Sumar un corazón"
+              [disabled]="valid() && count() >= campaign().maxOnlineQuantity"
+              (click)="quantity.set((valid() ? count() + 1 : 1).toString())"
+            >
+              <app-icon name="plus" />
+            </button>
+          </div>
+          <p class="help" id="campaign-quantity-help">
+            Cada corazón vale {{ money(campaign().unitAmountInCents, campaign().currency) }}. Hasta
+            {{ campaign().maxOnlineQuantity }} por aporte.
+          </p>
+          @if (valid()) {
+            <p class="total" aria-live="polite">
+              <span>Total estimado</span>
+              <strong>{{
+                money(count() * campaign().unitAmountInCents, campaign().currency)
+              }}</strong>
+            </p>
+          }
+          <button type="submit" class="primary full-width" [disabled]="!valid()">Continuar</button>
+        </form>
+      }
+      @case ('recognition') {
+        <h2 id="campaign-donation-title" tabindex="-1">Dejá tu huella</h2>
+        <form (submit)="$event.preventDefault(); validRecognition() && go('summary')">
+          <label class="checkbox"
+            ><input
+              type="checkbox"
+              [checked]="anonymous()"
+              (change)="anonymous.set($any($event.target).checked)"
+            />
+            <span>Donar de forma anónima</span></label
+          >
+          @if (!anonymous()) {
+            <label for="campaign-donor">Nombre o apodo <small>opcional</small></label>
+            <input
+              id="campaign-donor"
+              maxlength="60"
+              autocomplete="nickname"
+              [value]="name()"
+              (input)="name.set($any($event.target).value)"
+            />
+            <label class="checkbox"
+              ><input
+                type="checkbox"
+                [checked]="publishName()"
+                (change)="publishName.set($any($event.target).checked)"
+              />
+              <span>Autorizo publicar mi nombre o apodo</span></label
+            >
+          }
+          <label for="campaign-message">Dedicatoria <small>opcional</small></label>
+          <textarea
+            id="campaign-message"
+            maxlength="180"
+            rows="3"
+            aria-describedby="campaign-message-count"
+            [value]="message()"
+            (input)="message.set($any($event.target).value)"
+          ></textarea>
+          <p class="help" id="campaign-message-count">{{ message().length }} de 180 caracteres</p>
+          <label class="checkbox"
+            ><input
+              type="checkbox"
+              [checked]="publishMessage()"
+              (change)="publishMessage.set($any($event.target).checked)"
+            />
+            <span>Autorizo publicar mi dedicatoria después de la moderación</span></label
+          >
+          <p class="help">No necesitás registrarte. Sin autorización, tu corazón aparece sin nombre ni mensaje.</p>
+          <div class="actions dialog-actions">
+            <button type="button" class="secondary" (click)="go('amount')">Volver</button>
+            <button type="submit" class="primary" [disabled]="!validRecognition()">
+              Revisar aporte
+            </button>
+          </div>
+        </form>
+      }
+      @case ('summary') {
+        <h2 id="campaign-donation-title" tabindex="-1">Revisá tu aporte</h2>
+        <dl class="summary">
+          <div>
+            <dt>Corazones</dt>
+            <dd>{{ count() }}</dd>
+          </div>
+          <div>
+            <dt>Valor por corazón</dt>
+            <dd>{{ money(campaign().unitAmountInCents, campaign().currency) }}</dd>
+          </div>
+          <div>
+            <dt>Reconocimiento</dt>
+            <dd>
+              {{ !anonymous() && publishName() && name().trim() ? name().trim() : 'Anónimo' }}
+            </dd>
+          </div>
+          @if (publishMessage() && message().trim()) {
+            <div>
+              <dt>Dedicatoria</dt>
+              <dd>{{ message() }}</dd>
+            </div>
+          }
+          <div class="total">
+            @if (quote(); as confirmed) {
+              <dt>Total confirmado por Gatarsis</dt>
+              <dd>{{ money(confirmed.amountInCents, confirmed.currency) }}</dd>
+            } @else {
+              <dt>Total estimado</dt>
+              <dd>{{ money(count() * campaign().unitAmountInCents, campaign().currency) }}</dd>
+            }
+          </div>
+        </dl>
+        <p class="status" role="status">{{ busy() ? 'Preparando el checkout…' : error() }}</p>
+        <form class="actions dialog-actions" (submit)="submit($event)">
+          <button type="button" class="secondary" [disabled]="busy()" (click)="go('recognition')">
+            Volver
+          </button>
+          <button type="submit" class="primary" [disabled]="busy() || !enabled()">
+            Ir a Mercado Pago
+          </button>
+        </form>
+        <p class="help center">Vas a pagar en Mercado Pago. Gatarsis no ve los datos de tu tarjeta.</p>
+      }
+    }
+  </div>
+</dialog>

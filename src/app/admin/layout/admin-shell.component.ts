@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AdminAuthStore } from '../core/admin-auth.store';
 import { AdminThemeService } from '../core/admin-theme.service';
 import { AdminThemeToggleComponent } from '../shared/admin-theme-toggle.component';
+import { ADMIN_CAMPAIGN_ROUTES } from '../pages/campaign/admin-campaign.routes';
 
 interface NavItem {
   path: string;
@@ -110,6 +111,11 @@ export class AdminShellComponent {
     {
       title: 'Operaciones',
       items: [
+        ...(ADMIN_CAMPAIGN_ROUTES.length ? [{
+          path: '/admin/campana',
+          label: 'Campaña solidaria',
+          icon: 'M12 20l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z',
+        }] : []),
         {
           path: '/admin/orders',
           label: 'Pedidos',

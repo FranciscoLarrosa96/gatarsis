@@ -1,0 +1,780 @@
+<div class="page campaign-admin">
+  @if (campaign()?.value; as c) {
+    <header class="page-heading">
+      <div>
+        <h1>{{ c.title }}</h1>
+        <p class="muted">
+          <strong>{{ labels[c.status] }}</strong> · {{ c.checkoutAvailable ? 'Checkout online habilitado' : 'Checkout online deshabilitado' }}
+        </p>
+      </div>
+      <div class="campaign-actions">
+        <a class="button button-secondary" routerLink="/corazones" target="_blank" rel="noopener"
+          >Ver mural</a
+        >
+        <button class="button button-secondary" type="button" (click)="refresh()">
+          Actualizar
+        </button>
+        @if (c.status !== 'DRAFT') {
+          <button
+            class="button button-primary"
+            type="button"
+            (click)="open(operation, { type: 'manual' })"
+          >
+            Registrar aporte
+          </button>
+        }
+      </div>
+    </header>
+    <nav class="campaign-tabs" aria-label="Operación de campaña">
+      @for (item of tabs; track item.id) {
+        <button
+          class="button button-secondary"
+          type="button"
+          [attr.aria-pressed]="tab() === item.id"
+          (click)="changeTab(item.id)"
+        >
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+    @if (notice()) {
+      <p role="status">{{ notice() }}</p>
+    }
+    @switch (tab()) {
+      @case ('summary') {
+        @if (dashboard()?.value; as d) {
+          <section
+            class="campaign-card campaign-progress"
+            aria-labelledby="campaign-progress-title"
+          >
+            <h2 id="campaign-progress-title">Progreso público</h2>
+            <p class="campaign-total">
+              {{ money(d.grossRaisedInCents) }}
+              <small>de {{ money(d.goalInCents) }} antes de comisiones</small>
+            </p>
+            <progress
+              [value]="d.grossRaisedInCents"
+              [max]="d.goalInCents"
+              aria-label="Progreso bruto hacia la meta"
+            ></progress>
+            <div class="campaign-stats">
+              <div>
+                <strong>{{ d.completedHearts }}</strong
+                ><span>Vigentes de {{ c.heartGoal }}</span>
+              </div>
+              <div>
+                <strong>{{ d.remainingHearts }}</strong
+                ><span>Faltantes</span>
+              </div>
+              <div>
+                <strong>{{ d.extraHearts }}</strong
+                ><span>Adicionales</span>
+              </div>
+            </div>
+          </section>
+          <section class="campaign-card" aria-labelledby="campaign-finance-title">
+            <h2 id="campaign-finance-title">Situación financiera interna</h2>
+            <p class="campaign-total">
+              {{ money(d.settledInCents) }}
+              <small>liquidados de {{ money(d.netGoalInCents) }}</small>
+            </p>
+            @if (d.netGoalProgressPercent !== null) {
+              <progress
+                [value]="d.netGoalProgressPercent"
+                max="100"
+                aria-label="Progreso financiero neto"
+              ></progress>
+            }
+            <dl class="campaign-facts">
+              <div>
+                <dt>Bruto histórico</dt>
+                <dd>{{ money(d.grossCreditedInCents) }}</dd>
+              </div>
+              <div>
+                <dt>Bruto vigente</dt>
+                <dd>{{ money(d.grossRaisedInCents) }}</dd>
+              </div>
+              <div>
+                <dt>Devoluciones</dt>
+                <dd>{{ money(d.refundedInCents) }}</dd>
+              </div>
+              <div>
+                <dt>Contracargos</dt>
+                <dd>{{ money(d.chargebacksInCents) }}</dd>
+              </div>
+              <div>
+                <dt>Restituciones</dt>
+                <dd>{{ money(d.restoredInCents) }}</dd>
+              </div>
+              <div>
+                <dt>Comisiones verificadas</dt>
+                <dd>{{ money(d.verifiedFeesInCents) }}</dd>
+              </div>
+              <div>
+                <dt>Neto conocido</dt>
+                <dd>{{ money(d.knownNetInCents) }}</dd>
+              </div>
+              <div>
+                <dt>Fondos pendientes conocidos</dt>
+                <dd>{{ money(d.pendingSettlementKnownInCents) }}</dd>
+              </div>
+              <div>
+                <dt>Movimientos sin liquidación completa</dt>
+                <dd>{{ d.pendingSettlementCount }}</dd>
+              </div>
+              <div>
+                <dt>Pendientes de conciliación</dt>
+                <dd>{{ d.pendingReconciliationCount }}</dd>
+              </div>
+              <div>
+                <dt>Incidencias registradas</dt>
+                <dd>{{ d.reviewCount }}</dd>
+              </div>
+            </dl>
+          </section>
+        } @else if (dashboard()?.status === 'error') {
+          <p role="alert">No pudimos consultar el resumen.</p>
+          <button class="button button-secondary" type="button" (click)="refresh()">
+            Reintentar
+          </button>
+        } @else {
+          <p class="campaign-card campaign-loading" role="status">Cargando resumen…</p>
+        }
+        @if (c.status === 'ACTIVE' || c.status === 'PAUSED') {
+          <section class="campaign-card">
+            <h2>Estado operativo</h2>
+            <div class="campaign-actions">
+              @if (c.status === 'ACTIVE') {
+                <button
+                  class="button button-secondary"
+                  type="button"
+                  (click)="transition(operation, c, 'pause')"
+                >
+                  Pausar campaña
+                </button>
+              } @else {
+                <button
+                  class="button button-secondary"
+                  type="button"
+                  (click)="transition(operation, c, 'resume')"
+                >
+                  Reanudar campaña
+                </button>
+              }
+              <button
+                class="button button-danger"
+                type="button"
+                (click)="transition(operation, c, 'close')"
+              >
+                Cerrar campaña
+              </button>
+            </div>
+          </section>
+        }
+      }
+      @case ('journal') {
+        <section class="campaign-card">
+          <h2>Diario financiero</h2>
+          <form class="campaign-filters" (submit)="filter($event, 'journal')">
+            <label
+              >Tipo de movimiento<select name="kind">
+                <option value="">Todos</option>
+                @for (
+                  kind of ['CREDIT', 'REFUND', 'CHARGEBACK', 'RESTORE', 'REVIEW', 'RECONCILIATION'];
+                  track kind
+                ) {
+                  <option [value]="kind">{{ $any(kinds)[kind] }}</option>
+                }
+              </select></label
+            >
+            <button class="button button-secondary" type="submit">Filtrar diario</button>
+          </form>
+          @if (journal()?.value; as result) {
+            <div
+              class="campaign-table"
+              tabindex="0"
+              role="region"
+              aria-label="Movimientos del diario"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Movimiento</th>
+                    <th scope="col">Importe</th>
+                    <th scope="col">Evidencia</th>
+                    <th scope="col">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (entry of result.items; track entry.id) {
+                    <tr>
+                      <td>
+                        <strong>{{ kinds[entry.kind] }}</strong
+                        ><small
+                          >{{ entry.effectiveAt | date: 'dd/MM/yyyy HH:mm' : '-0300' }} ·
+                          {{ entry.source }}</small
+                        ><small>{{ entry.id }}</small>
+                      </td>
+                      <td>{{ money(entry.amountInCents) }}</td>
+                      <td>
+                        @if (entry.reference) {
+                          <strong>{{ entry.reference }}</strong>
+                        }
+                        @if (entry.reason) {
+                          <small>{{ entry.reason }}</small>
+                        }
+                        @if (entry.actorId) {
+                          <small>Actor {{ entry.actorId }}</small>
+                        }
+                        @if (entry.relatedEntryId) {
+                          <small>Relacionado con {{ entry.relatedEntryId }}</small>
+                        }
+                        @if (entry.kind === 'REVIEW') {
+                          <small>Requiere revisión. Este asiento no acredita corazones.</small>
+                        }
+                        @if (entry.kind === 'RECONCILIATION') {
+                          <small
+                            >Comisión {{ money(entry.feesInCents) }} · Neto
+                            {{ money(entry.netInCents) }} · Liquidado
+                            {{ money(entry.settledInCents) }}</small
+                          >
+                          <small>{{
+                            entry.fullySettled
+                              ? 'Liquidación completa'
+                              : 'Liquidación pendiente o parcial'
+                          }}</small>
+                        }
+                      </td>
+                      <td>
+                        @if (entry.donationId) {
+                          <button
+                            class="button button-secondary"
+                            type="button"
+                            (click)="seeDonation(entry.donationId)"
+                          >
+                            Ver aporte
+                          </button>
+                        }
+                        @if (entry.kind !== 'REVIEW' && entry.kind !== 'RECONCILIATION') {
+                          <button
+                            class="button button-secondary"
+                            type="button"
+                            (click)="open(operation, { type: 'reconcile', entry })"
+                          >
+                            Registrar evidencia
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="4">No hay movimientos para estos filtros.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="campaign-actions campaign-pagination">
+              <button
+                class="button button-secondary"
+                type="button"
+                [disabled]="result.page <= 1"
+                (click)="changePage('journal', result.page - 1)"
+              >
+                Anterior
+              </button>
+              <span>Página {{ result.page }} · {{ result.totalCount }} movimientos</span>
+              <button
+                class="button button-secondary"
+                type="button"
+                [disabled]="result.page * result.pageSize >= result.totalCount"
+                (click)="changePage('journal', result.page + 1)"
+              >
+                Siguiente
+              </button>
+            </div>
+          } @else if (journal()?.status === 'error') {
+            <p role="alert">
+              No pudimos cargar el diario.
+              <button class="button button-secondary" type="button" (click)="refresh()">
+                Reintentar
+              </button>
+            </p>
+          } @else {
+            <p class="campaign-loading" role="status">Cargando movimientos…</p>
+          }
+        </section>
+        <section class="campaign-card">
+          <h2>Historial por corazón</h2>
+          <form class="campaign-filters" (submit)="seeHeart($event)">
+            <label
+              >Número histórico<input type="number" name="number" min="1" step="1" required
+            /></label>
+            <button class="button button-secondary" type="submit">Buscar corazón</button>
+          </form>
+          @if (history()?.value; as heart) {
+            <p>
+              <strong>Corazón #{{ heart.number }}</strong> ·
+              {{ heart.active ? 'Vigente' : 'Retirado' }}
+            </p>
+            <p>
+              Asiento original <small>{{ heart.createdEntryId }}</small>
+            </p>
+            @if (heart.donationId; as donationId) {
+              <p>
+                <button
+                  class="button button-secondary"
+                  type="button"
+                  (click)="seeDonation(donationId)"
+                >
+                  Ver aporte
+                </button>
+              </p>
+            }
+            @for (change of heart.changes; track change.entryId) {
+              <p>
+                {{ kinds[change.kind] }} · {{ change.effectiveAt | date: 'dd/MM/yyyy' : '-0300' }} ·
+                {{ change.active ? 'Reactivado' : 'Retirado' }} <small>{{ change.entryId }}</small>
+              </p>
+            }
+          } @else if (history()?.status === 'error') {
+            <p role="alert">No pudimos encontrar o consultar ese corazón.</p>
+          } @else if (history()?.status === 'loading') {
+            <p role="status">Consultando historial…</p>
+          }
+        </section>
+      }
+      @default {
+        <section class="campaign-card">
+          <h2>{{ tab() === 'moderation' ? 'Dedicatorias autorizadas' : 'Donaciones' }}</h2>
+          <form class="campaign-filters" (submit)="filter($event, 'donations')">
+            @if (tab() === 'moderation') {
+              <label
+                >Moderación<select name="moderation">
+                  <option value="PENDING">Pendientes</option>
+                  <option value="APPROVED">Aprobadas</option>
+                  <option value="HIDDEN">Ocultas</option>
+                </select></label
+              >
+            } @else {
+              <label
+                >Origen<select name="origin">
+                  <option value="">Todos</option>
+                  <option value="MANUAL">Externo</option>
+                  <option value="ONLINE">Online</option>
+                </select></label
+              >
+              <label
+                >Estado<select name="state">
+                  <option value="">Todos</option>
+                  @for (
+                    state of ['PENDING', 'EXPIRED', 'CONFIRMED', 'PARTIALLY_REVERSED', 'REVERSED'];
+                    track state
+                  ) {
+                    <option [value]="state">{{ labels[state] }}</option>
+                  }
+                </select></label
+              >
+              <label>Desde<input name="from" type="date" /></label>
+              <label>Hasta<input name="to" type="date" /></label>
+            }
+            <label
+              >Referencia, ID o nombre público<input name="search" maxlength="150" type="search"
+            /></label>
+            <button class="button button-secondary" type="submit">Buscar</button>
+          </form>
+          @if (donations()?.value; as result) {
+            <div class="campaign-table" tabindex="0" role="region" aria-label="Listado de aportes">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Aporte</th>
+                    <th scope="col">Importe</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Detalle</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of result.items; track item.id) {
+                    <tr>
+                      <td>
+                        <strong>{{
+                          !item.recognition.anonymous && item.recognition.publishName
+                            ? item.recognition.displayName || 'Sin nombre público'
+                            : 'Anónimo'
+                        }}</strong>
+                        <small
+                          >{{
+                            item.creditedAt || item.createdAt | date: 'dd/MM/yyyy HH:mm' : '-0300'
+                          }}
+                          · {{ item.method ? methods[item.method] : labels[item.origin] }}</small
+                        >
+                        @if (tab() === 'moderation') {
+                          <p>{{ item.recognition.message }}</p>
+                        } @else {
+                          <small>{{ item.reference || item.id }}</small>
+                        }
+                      </td>
+                      <td>
+                        {{ money(item.balanceInCents) }} vigente
+                        <small
+                          >Importe original {{ money(item.amountInCents) }} ·
+                          {{ item.heartQuantity }} unidades directas</small
+                        >
+                      </td>
+                      <td>
+                        {{ labels[item.status] }}
+                        @if (tab() === 'moderation') {
+                          <small>{{ labels[item.moderation] }}</small>
+                        }
+                      </td>
+                      <td>
+                        <button
+                          class="button button-secondary"
+                          type="button"
+                          (click)="seeDonation(item.id)"
+                        >
+                          Ver detalle
+                        </button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="4">No hay aportes para estos filtros.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="campaign-actions campaign-pagination">
+              <button
+                class="button button-secondary"
+                type="button"
+                [disabled]="result.page <= 1"
+                (click)="changePage('donations', result.page - 1)"
+              >
+                Anterior
+              </button>
+              <span>Página {{ result.page }} · {{ result.totalCount }} aportes</span>
+              <button
+                class="button button-secondary"
+                type="button"
+                [disabled]="result.page * result.pageSize >= result.totalCount"
+                (click)="changePage('donations', result.page + 1)"
+              >
+                Siguiente
+              </button>
+            </div>
+          } @else if (donations()?.status === 'error') {
+            <p role="alert">
+              No pudimos consultar los aportes.
+              <button class="button button-secondary" type="button" (click)="refresh()">
+                Reintentar
+              </button>
+            </p>
+          } @else {
+            <p class="campaign-loading" role="status">Cargando aportes…</p>
+          }
+        </section>
+      }
+    }
+    @if (detail()?.value; as item) {
+      <section class="campaign-card campaign-detail" aria-live="polite">
+        <h2>Detalle del aporte</h2>
+        <p>
+          <small>{{ item.id }}</small>
+        </p>
+        <dl class="campaign-facts">
+          <div>
+            <dt>Origen y estado</dt>
+            <dd>{{ labels[item.origin] }} · {{ labels[item.status] }}</dd>
+          </div>
+          <div>
+            <dt>Importe original</dt>
+            <dd>{{ money(item.amountInCents) }}</dd>
+          </div>
+          <div>
+            <dt>Importe vigente</dt>
+            <dd>{{ money(item.balanceInCents) }}</dd>
+          </div>
+          <div>
+            <dt>Fecha efectiva</dt>
+            <dd>
+              {{
+                item.creditedAt
+                  ? (item.creditedAt | date: 'dd/MM/yyyy HH:mm' : '-0300')
+                  : 'Sin acreditar'
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>Referencia</dt>
+            <dd>{{ item.reference || 'Sin referencia' }}</dd>
+          </div>
+          @if (item.expiresAt) {
+            <div>
+              <dt>Vencimiento del intento</dt>
+              <dd>{{ item.expiresAt | date: 'dd/MM/yyyy HH:mm' : '-0300' }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Identidad pública</dt>
+            <dd>
+              {{
+                !item.recognition.anonymous && item.recognition.publishName
+                  ? item.recognition.displayName || 'Sin nombre público'
+                  : 'Anónimo'
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>Dedicatoria</dt>
+            <dd>
+              {{
+                item.recognition.publishMessage
+                  ? labels[item.moderation]
+                  : 'Sin autorización de publicación'
+              }}
+            </dd>
+          </div>
+        </dl>
+        @if (item.recognition.message) {
+          <blockquote>{{ item.recognition.message }}</blockquote>
+        }
+        @if (item.heartCount) {
+          <h3>Corazones relacionados</h3>
+          <div class="campaign-actions">
+            @for (heart of item.hearts; track heart.number) {
+              <button
+                class="button button-secondary"
+                type="button"
+                (click)="showHistory(heart.number)"
+              >
+                #{{ heart.number }} ·
+                {{
+                  heart.active ? 'Vigente' : 'Retirado'
+                }}
+              </button>
+            }
+          </div>
+          @if (item.heartCount > item.hearts.length) {
+            <p>
+              Se muestran {{ item.hearts.length }} de {{ item.heartCount }}. Consultá otros números
+              en el historial.
+            </p>
+          }
+        }
+        <div class="campaign-actions">
+          <button class="button button-secondary" type="button" (click)="seeJournal(item.id)">
+            Ver movimientos del aporte
+          </button>
+          @if (item.creditedAt) {
+            <button
+              class="button button-secondary"
+              type="button"
+              (click)="open(operation, { type: 'adjust', donation: item })"
+            >
+              Registrar ajuste confirmado
+            </button>
+          }
+          @if (item.recognition.publishMessage && item.recognition.message) {
+            @if (item.moderation !== 'APPROVED') {
+              <button
+                class="button button-secondary"
+                type="button"
+                (click)="moderate(operation, c, item, 'APPROVED')"
+              >
+                Aprobar dedicatoria
+              </button>
+            }
+            @if (item.moderation !== 'HIDDEN') {
+              <button
+                class="button button-secondary"
+                type="button"
+                (click)="moderate(operation, c, item, 'HIDDEN')"
+              >
+                Ocultar dedicatoria
+              </button>
+            }
+          }
+          @if (item.recognition.publishName && !item.recognition.anonymous) {
+            <button
+              class="button button-secondary"
+              type="button"
+              (click)="withdrawName(operation, c, item)"
+            >
+              Retirar nombre público
+            </button>
+          }
+          <button class="button button-secondary" type="button" (click)="seeDonation(null)">
+            Cerrar detalle
+          </button>
+        </div>
+      </section>
+    } @else if (detail()?.status === 'error') {
+      <p role="alert">No pudimos cargar el detalle del aporte.</p>
+    } @else if (detail()?.status === 'loading') {
+      <p role="status">Cargando detalle…</p>
+    }
+  } @else if (campaign()?.status === 'error') {
+    <section class="campaign-card">
+      <h1>Campaña no disponible</h1>
+      <p role="alert">No pudimos consultar la campaña con la sesión actual.</p>
+      <button class="button button-secondary" type="button" (click)="refresh()">Reintentar</button>
+    </section>
+  } @else {
+    <section class="campaign-card campaign-loading" role="status">
+      <h1>Cargando campaña…</h1>
+    </section>
+  }
+</div>
+
+<dialog
+  #operation
+  class="campaign-dialog"
+  aria-labelledby="campaign-dialog-title"
+  (cancel)="busy() && $event.preventDefault()"
+  (close)="dialog.set(null)"
+>
+  @if (dialog(); as current) {
+    <form
+      class="campaign-form"
+      (submit)="submit($event, operation)"
+      (input)="manualSummary.set(null)"
+    >
+      @switch (current.type) {
+        @case ('manual') {
+          <h2 id="campaign-dialog-title" tabindex="-1">Registrar aporte externo</h2>
+          @if (campaign()?.value?.status === 'CLOSED') {
+            <p>La fecha de recepción debe corresponder al período anterior al cierre.</p>
+          }
+          <label
+            >Importe recibido en ARS<input
+              name="amount"
+              inputmode="decimal"
+              placeholder="Ej. 1500,50"
+              required
+          /></label>
+          <label
+            >Medio<select name="method" required>
+              <option value="TRANSFER">Transferencia</option>
+              <option value="CASH">Efectivo</option>
+              <option value="EVENT">Jornada</option>
+              <option value="OTHER">Otro</option>
+            </select></label
+          >
+          <label
+            >Fecha efectiva (Argentina)<input
+              name="occurredAt"
+              type="datetime-local"
+              [value]="today"
+              required
+          /></label>
+          <label
+            >Referencia de operación<input name="reference" maxlength="150" /><small
+              >Obligatoria para transferencia. Si ya existe, revisá el aporte registrado.</small
+            ></label
+          >
+          <label>Nombre o apodo opcional<input name="displayName" maxlength="60" /></label>
+          <label class="campaign-check"
+            ><input name="anonymous" type="checkbox" checked />Aporte anónimo</label
+          >
+          <label class="campaign-check"
+            ><input name="publishName" type="checkbox" />El donante autorizó publicar el
+            nombre</label
+          >
+          <label
+            >Dedicatoria opcional<textarea name="message" maxlength="180" rows="2"></textarea>
+          </label>
+          <label class="campaign-check"
+            ><input name="publishMessage" type="checkbox" />El donante autorizó publicar la
+            dedicatoria después de moderarla</label
+          >
+          <label class="campaign-check"
+            ><input name="verified" type="checkbox" required />Confirmo que recibimos este importe
+            por el medio indicado y que el aporte no está registrado.</label
+          >
+          @if (manualSummary(); as summary) {
+            <p id="manual-summary" tabindex="-1">
+              <strong>{{ summary.amount }}</strong> · {{ summary.method }}
+            </p>
+          }
+        }
+        @case ('adjust') {
+          <h2 id="campaign-dialog-title" tabindex="-1">Registrar ajuste externo confirmado</h2>
+          <p>Este registro documenta una operación ya realizada y actualiza el diario.</p>
+          <label
+            >Tipo<select name="kind">
+              <option value="REFUND">Devolución</option>
+              <option value="CHARGEBACK">Contracargo</option>
+              <option value="RESTORE">Restitución</option>
+            </select></label
+          >
+          <label>Importe exacto en ARS<input name="amount" inputmode="decimal" required /></label>
+          <label
+            >Fecha efectiva (Argentina)<input
+              name="occurredAt"
+              type="datetime-local"
+              [value]="today"
+              required
+          /></label>
+          <label>Referencia verificable<input name="reference" maxlength="200" required /></label>
+          <label>Motivo<textarea name="reason" maxlength="500" rows="2" required></textarea></label>
+          <label>ID de la pérdida para restituciones<input name="relatedEntryId" /></label>
+          <label class="campaign-check"
+            ><input name="verified" type="checkbox" required />Verifiqué la evidencia y confirmo el
+            ajuste.</label
+          >
+        }
+        @case ('reconcile') {
+          <h2 id="campaign-dialog-title" tabindex="-1">Registrar evidencia de conciliación</h2>
+          <p>
+            {{ kinds[current.entry.kind] }} · {{ money(current.entry.amountInCents) }}. Los egresos
+            llevan signo negativo. Dejá vacío cualquier importe sin evidencia.
+          </p>
+          <label
+            >Referencia del comprobante o reporte<input name="reference" maxlength="200" required
+          /></label>
+          <label>Comisión verificada en ARS<input name="feesInCents" inputmode="decimal" /></label>
+          <label>Neto conocido en ARS<input name="netInCents" inputmode="decimal" /></label>
+          <label
+            >Importe efectivamente liquidado en ARS<input name="settledInCents" inputmode="decimal"
+          /></label>
+          <label class="campaign-check"
+            ><input name="fullySettled" type="checkbox" />La liquidación está completa</label
+          >
+          <label class="campaign-check"
+            ><input name="verified" type="checkbox" required />Verifiqué la evidencia y su relación
+            con el movimiento.</label
+          >
+        }
+        @case ('action') {
+          <h2 id="campaign-dialog-title" tabindex="-1">{{ current.title }}</h2>
+          <p>{{ current.description }}</p>
+        }
+      }
+      @if (dialogError()) {
+        <p role="alert">{{ dialogError() }}</p>
+      }
+      <div class="campaign-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          (click)="operation.close()"
+          [disabled]="busy()"
+        >
+          Cancelar
+        </button>
+        <button class="button button-primary" type="submit" [disabled]="busy()">
+          {{
+            busy()
+              ? 'Guardando…'
+              : current.type === 'manual' && !manualSummary()
+                ? 'Revisar aporte'
+                : 'Confirmar'
+          }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

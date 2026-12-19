@@ -1,0 +1,444 @@
+:host {
+  display: block;
+  --campaign-ink: var(--color-text);
+  --campaign-muted: var(--color-text-muted);
+  --campaign-accent: var(--color-accent-hover);
+  --campaign-line: var(--color-border);
+  --campaign-lilac: var(--color-surface);
+  --campaign-paper: var(--color-bg);
+  --campaign-card: var(--color-card);
+  --campaign-button: #583794;
+  --campaign-button-hover: #452874;
+}
+
+main {
+  background: var(--campaign-paper);
+  color: var(--campaign-ink);
+}
+:is(main, dialog) p {
+  text-align: start;
+  hyphens: none;
+}
+.wrap {
+  width: min(100% - 2rem, 74rem);
+  margin-inline: auto;
+}
+.preview-note {
+  padding: 0.48rem 0.9rem;
+  border-bottom: 1px solid var(--campaign-line);
+  color: var(--campaign-muted);
+  background: var(--campaign-lilac);
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+.campaign-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-block: 2.55rem 2.4rem;
+}
+.hero-copy {
+  align-self: center;
+  padding-block: 0.3rem;
+}
+.overline {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--campaign-accent);
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+h1,
+h2,
+h3 {
+  font-family: 'Bricolage Grotesque', Manrope, sans-serif;
+  font-weight: 760;
+}
+h1 {
+  max-width: 10ch;
+  margin-block: 0.7rem 0.95rem;
+  font-size: clamp(2.7rem, 9vw, 6.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.075em;
+}
+h2 {
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.hero-description {
+  color: var(--campaign-muted);
+  max-width: 37ch;
+  font-size: clamp(1rem, 1.65vw, 1.2rem);
+  line-height: 1.62;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.15rem;
+}
+.hero-actions {
+  margin-top: 1.45rem;
+}
+.hero-photo {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  align-self: stretch;
+  min-width: 0;
+  width: 100%;
+  min-height: 13.5rem;
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  border-radius: clamp(2.5rem, 9vw, 8rem) 0.9rem 0.9rem 0.9rem;
+  background: var(--campaign-lilac);
+}
+.hero-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+  object-position: 50% 47%;
+}
+.hero-photo figcaption {
+  position: absolute;
+  bottom: 0.8rem;
+  left: 0.8rem;
+  right: 0.8rem;
+}
+.hero-photo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  border-radius: 99px;
+  padding-inline: 0.8rem;
+  color: var(--campaign-ink);
+  background: var(--campaign-paper);
+  font-size: 0.72rem;
+  font-weight: 780;
+}
+.hero-photo app-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--campaign-accent);
+}
+
+.hero-progress {
+  grid-column: 1 / -1;
+  border-block: 1px solid var(--campaign-line);
+  padding-block: 1.15rem;
+}
+.progress-heading,
+.progress-notes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.progress-heading h2,
+.progress-notes {
+  color: var(--campaign-muted);
+  font:
+    750 0.8rem Manrope,
+    sans-serif;
+}
+.amount,
+.percentage {
+  font-family: 'Bricolage Grotesque', Manrope, sans-serif;
+  font-weight: 800;
+}
+.amount {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  align-items: baseline;
+  font-size: clamp(1.65rem, 4vw, 2.7rem);
+  letter-spacing: -0.045em;
+}
+.amount span {
+  color: var(--campaign-muted);
+  letter-spacing: normal;
+  font:
+    710 clamp(0.8rem, 2vw, 0.95rem) Manrope,
+    sans-serif;
+}
+.percentage {
+  color: var(--campaign-accent);
+  font-size: clamp(1.55rem, 4vw, 2.6rem);
+}
+progress {
+  display: block;
+  appearance: none;
+  border: 0;
+  width: 100%;
+  height: 0.55rem;
+  margin-block: 0.6rem 0.7rem;
+  border-radius: 9rem;
+  overflow: hidden;
+  background: var(--campaign-lilac);
+}
+progress::-webkit-progress-bar {
+  background: var(--campaign-lilac);
+}
+progress::-webkit-progress-value {
+  border-radius: 9rem;
+  background: var(--campaign-accent);
+}
+progress::-moz-progress-bar {
+  border-radius: 9rem;
+  background: var(--campaign-accent);
+}
+
+.mural {
+  scroll-margin-top: 5rem;
+  background: var(--campaign-lilac);
+  border-block: 1px solid var(--campaign-line);
+  padding-block: clamp(2.75rem, 9vw, 6rem);
+}
+.mural-layout,
+.story,
+.journey-layout {
+  display: grid;
+  gap: 1.75rem;
+}
+.mural h2,
+.story h2 {
+  margin-block: 0.6rem 0.8rem;
+  font-size: clamp(2.2rem, 6vw, 4.6rem);
+}
+.mural-intro > p:not(.overline),
+.story-copy p,
+.heart-detail p {
+  color: var(--campaign-muted);
+  line-height: 1.62;
+}
+.mural-intro > p {
+  max-width: 39ch;
+}
+.heart-overview {
+  display: grid;
+  grid-template-columns: repeat(17, 1fr);
+  width: min(100%, 21rem);
+  margin-block: 1.25rem;
+  font-size: clamp(0.74rem, 3.2vw, 1.04rem);
+  line-height: 1;
+  text-align: center;
+  color: color-mix(in srgb, var(--campaign-accent) 36%, var(--campaign-lilac));
+}
+.heart-overview .overview-filled {
+  color: var(--campaign-accent);
+}
+.unit-note {
+  font-size: 0.88rem;
+  font-weight: 760;
+}
+.unit-note span {
+  color: var(--campaign-accent);
+}
+.mural-panel {
+  min-width: 0;
+  background: var(--campaign-card);
+  border: 1px solid var(--campaign-line);
+  border-radius: 1.2rem;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+}
+.mural-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.mural-controls label,
+.heart-detail h3 {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+select,
+input:not([type='checkbox']),
+textarea {
+  min-height: 44px;
+  border: 1px solid var(--campaign-line);
+  border-radius: 0.55rem;
+  padding: 0.54rem 0.68rem;
+  color: var(--campaign-ink);
+  background: var(--campaign-paper);
+}
+.block-progress {
+  margin-block: 0.25rem 0.72rem;
+  font-size: 0.82rem;
+  color: var(--campaign-muted);
+}
+.legend {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+.legend span span {
+  color: var(--campaign-accent);
+  font-size: 1.13em;
+}
+.heart-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.heart-cell {
+  display: grid;
+  place-content: center;
+  gap: 0.1rem;
+  min-height: 44px;
+  border: 1px solid var(--campaign-line);
+  border-radius: 0.5rem;
+  padding-block: 0.24rem;
+  text-align: center;
+  color: var(--campaign-accent);
+  background: var(--campaign-paper);
+}
+.heart-cell span {
+  font-size: 1.27rem;
+  line-height: 0.95;
+}
+.heart-cell small {
+  font:
+    750 0.67rem Manrope,
+    sans-serif;
+}
+.heart-cell.filled {
+  background: var(--campaign-lilac);
+}
+.heart-cell[aria-pressed='true'] {
+  border-color: var(--campaign-accent);
+  box-shadow: inset 0 0 0 1px var(--campaign-accent);
+}
+.heart-cell.just-added span,
+.receipt span {
+  animation: heart-arrives 560ms ease-out both;
+}
+@keyframes heart-arrives {
+  from {
+    transform: scale(0.62);
+    opacity: 0.65;
+  }
+  55% {
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heart-cell.just-added span,
+  .receipt span {
+    animation: none;
+  }
+}
+.mural-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin-top: 0.65rem;
+  color: var(--campaign-muted);
+  font-size: 0.82rem;
+}
+.mural-pages button {
+  padding-inline: clamp(0.55rem, 2.7vw, 1rem);
+}
+.heart-detail {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--campaign-line);
+}
+.heart-detail p,
+blockquote {
+  font-size: 0.88rem;
+}
+blockquote {
+  margin: 0.4rem 0;
+  color: var(--campaign-accent);
+  font-weight: 750;
+}
+
+.story,
+.journey {
+  padding-block: clamp(2.7rem, 8vw, 5.4rem);
+}
+.story-copy p + p {
+  margin-top: 0.8rem;
+}
+.story-copy .text-link {
+  margin-top: 0.35rem;
+}
+.journey {
+  background: var(--campaign-lilac);
+}
+.journey h2 {
+  font-size: clamp(1.62rem, 4vw, 2.4rem);
+}
+.milestones,
+.activity {
+  list-style: none;
+  margin-top: 0.9rem;
+}
+.milestones li,
+.activity li {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--campaign-line);
+}
+.milestones li > span,
+.activity li > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--campaign-card);
+  color: var(--campaign-accent);
+  font-weight: 800;
+}
+.milestones .reached > span {
+  background: var(--campaign-button);
+  color: #fff;
+}
+.milestones small {
+  display: block;
+  color: var(--campaign-muted);
+}
+@media (min-width: 48rem) {
+  .wrap {
+    width: min(100% - 4rem, 74rem);
+  }
+  .campaign-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 2.7rem;
+    padding-block: 3.6rem 3rem;
+  }
+  .hero-photo {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: clamp(19rem, 30vw, 28rem);
+    aspect-ratio: auto;
+  }
+  .hero-photo figcaption {
+    bottom: 1rem;
+    left: 1rem;
+  }
+  .mural-layout,
+  .story,
+  .journey-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+    gap: clamp(2rem, 6vw, 5.5rem);
+  }
+  .mural-intro {
+    padding-block: 0.75rem;
+  }
+}

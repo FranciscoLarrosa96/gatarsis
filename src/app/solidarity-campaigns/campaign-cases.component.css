@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+  --factor: 1.43;
+}
+section {
+  --size: clamp(145px, 38cqw, 220px);
+  --radius: calc((var(--size) + 25px) * var(--factor));
+}
+.stage {
+  height: calc(var(--size) + 125px);
+  margin-bottom: 10px;
+  overflow: clip;
+  display: grid;
+  place-items: center;
+  perspective: 2500px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  background: radial-gradient(ellipse at 50% 65%, var(--mv-tint-strong), transparent 70%);
+}
+.stage:active {
+  cursor: grabbing;
+}
+.camera,
+.case-ring,
+.card {
+  transform-style: preserve-3d;
+}
+.camera {
+  width: var(--size);
+  height: var(--size);
+  transform: translateZ(calc(-1 * var(--radius))) rotateX(-5deg);
+}
+.case-ring,
+.card,
+.card::after,
+.card::before,
+img,
+.card span {
+  position: absolute;
+  inset: 0;
+}
+.card {
+  border-radius: 12px;
+  background: var(--mv-tint-strong);
+  box-shadow: 0 6px 14px #1008241c;
+}
+.card::before,
+.card::after {
+  content: '';
+  background: #000;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.card::before {
+  transform: rotateY(180deg) translateZ(1px);
+  opacity: 0.64;
+}
+.card::after {
+  opacity: var(--shade);
+}
+.card span,
+.card::before,
+.card::after {
+  backface-visibility: hidden;
+}
+.card span {
+  display: grid;
+  place-items: center;
+  font: 700 1.25rem var(--mv-display);
+  visibility: hidden;
+}
+img[hidden] + span {
+  visibility: visible;
+}
+img {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: calc(50% + var(--shift)) center;
+  pointer-events: none;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(4px, 2cqw, 14px);
+}
+button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--mv-line);
+  border-radius: 50%;
+  color: var(--mv-ink);
+  cursor: pointer;
+  background: var(--mv-bg);
+}
+button:hover {
+  background: var(--mv-tint-strong);
+}
+svg {
+  width: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+a {
+  text-align: center;
+  min-width: min(10rem, 44cqw);
+  color: var(--mv-accent);
+  font-weight: 750;
+  font-size: clamp(0.84rem, 3.6cqw, 1rem);
+}
+a:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 2px solid var(--mv-accent);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :host(.entered) .camera {
+    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(60%) translateZ(calc(-1 * var(--radius))) rotateX(-15deg);
+  }
+}

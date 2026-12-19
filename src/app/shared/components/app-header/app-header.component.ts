@@ -1,9 +1,14 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
 
 import { SITE_CONFIG } from '../../../core/config/site.config';
 import { ThemeService } from '../../../core/services/theme.service';
 import { CartStore } from '../../../shop/core/cart.store';
+import type { CampaignDetail } from '../../../solidarity-campaigns/campaign-api';
+import { campaignReviewEntry } from '../../../solidarity-campaigns/campaign-preview.routes';
 import { IconComponent } from '../icon/icon.component';
 
 @Component({
@@ -22,6 +27,7 @@ import { IconComponent } from '../icon/icon.component';
 
         <nav
           class="hidden items-center gap-2 text-sm font-semibold lg:flex xl:gap-3"
+          [class.campaign-navigation]="campaignPath()"
           aria-label="Principal"
         >
           <a
@@ -52,6 +58,17 @@ import { IconComponent } from '../icon/icon.component';
             <app-icon name="heart" class="size-4" />
             <span>Adopciones</span>
           </a>
+          @if (campaignPath(); as path) {
+            <a
+              [routerLink]="path"
+              routerLinkActive="nav-active"
+              ariaCurrentWhenActive="page"
+              class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-[var(--color-text)] transition hover:bg-[var(--color-recovering-bg)] hover:text-[var(--color-accent)]"
+            >
+              <app-icon name="heart" class="size-4" />
+              <span>Corazones</span>
+            </a>
+          }
           <a
             routerLink="/donde-va-tu-ayuda"
             routerLinkActive="nav-active"
@@ -70,27 +87,40 @@ import { IconComponent } from '../icon/icon.component';
             <app-icon name="ticket" class="size-4" />
             <span>Rifa</span>
           </a>
-          <a
-            routerLink="/tienda"
-            routerLinkActive="nav-active"
-            class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-[var(--color-text)] transition hover:bg-[var(--color-recovering-bg)] hover:text-[var(--color-accent)]"
-            ariaCurrentWhenActive="page"
-          >
-            <app-icon name="shop" class="size-4" />
-            <span>Tienda Online</span>
-          </a>
-          <a
-            routerLink="/carrito"
-            routerLinkActive="nav-active"
-            class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-[var(--color-text)] transition hover:bg-[var(--color-recovering-bg)] hover:text-[var(--color-accent)]"
-            ariaCurrentWhenActive="page"
-          >
-            <app-icon name="cart" class="size-4" />
-            <span>Carrito ({{ cart.totalItems() }})</span>
-          </a>
+          @if (showCommerce()) {
+            <a
+              routerLink="/tienda"
+              routerLinkActive="nav-active"
+              class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-[var(--color-text)] transition hover:bg-[var(--color-recovering-bg)] hover:text-[var(--color-accent)]"
+              ariaCurrentWhenActive="page"
+            >
+              <app-icon name="shop" class="size-4" />
+              <span>Tienda Online</span>
+            </a>
+            <a
+              routerLink="/carrito"
+              routerLinkActive="nav-active"
+              class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-[var(--color-text)] transition hover:bg-[var(--color-recovering-bg)] hover:text-[var(--color-accent)]"
+              ariaCurrentWhenActive="page"
+            >
+              <app-icon name="cart" class="size-4" />
+              <span>Carrito ({{ cart.totalItems() }})</span>
+            </a>
+          }
         </nav>
 
         <div class="flex items-center gap-2">
+          @if (campaignPath(); as path) {
+            <a
+              [routerLink]="path"
+              routerLinkActive="nav-active"
+              ariaCurrentWhenActive="page"
+              class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-[var(--color-text)] lg:hidden"
+            >
+              <app-icon name="heart" class="size-4" />
+              <span>Corazones</span>
+            </a>
+          }
           <button
             type="button"
             class="soft-chip inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border text-[var(--color-text)] transition hover:border-[var(--color-accent)]"
@@ -109,9 +139,29 @@ import { IconComponent } from '../icon/icon.component';
       </div>
     </header>
   `,
+  styles: `
+    @media (64rem <= width < 80rem) {
+      .campaign-navigation { gap: .25rem; }
+      .campaign-navigation a { padding-inline: .5rem; white-space: nowrap; }
+    }
+  `,
 })
 export class AppHeaderComponent {
+  readonly showCommerce = input(true);
+
   protected readonly theme = inject(ThemeService);
   protected readonly cart = inject(CartStore);
   protected readonly brandName = SITE_CONFIG.brandName;
+  protected readonly campaignPath = toSignal(this.campaignLink(), { initialValue: null });
+
+  private campaignLink() {
+    const campaign = campaignReviewEntry;
+    if (!campaign) return of(null);
+    if (!campaign.release) return of(campaign.path);
+    const http = inject(HttpClient);
+    return http.get<CampaignDetail>(`${campaign.apiBase}/campaigns/${encodeURIComponent(campaign.slug)}`).pipe(
+      map(() => campaign.path),
+      catchError(() => of(null)),
+    );
+  }
 }

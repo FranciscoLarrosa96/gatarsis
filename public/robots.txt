@@ -4,5 +4,6 @@ Disallow: /admin
 Disallow: /carrito
 Disallow: /checkout/
 Disallow: /rifa/checkout/
+Disallow: /corazones/retorno
 
 Sitemap: https://gatarsis.com.ar/sitemap.xml

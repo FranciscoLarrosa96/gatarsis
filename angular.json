@@ -29,6 +29,18 @@
             ]
           },
           "configurations": {
+            "campaign-release": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/solidarity-campaigns/campaign-preview.routes.ts",
+                  "with": "src/app/solidarity-campaigns/campaign-release.routes.ts"
+                },
+                {
+                  "replace": "src/app/admin/pages/campaign/admin-campaign.routes.ts",
+                  "with": "src/app/admin/pages/campaign/admin-campaign.routes.local.ts"
+                }
+              ]
+            },
             "production": {
               "budgets": [
                 {
@@ -44,10 +56,35 @@
               ],
               "outputHashing": "all"
             },
+            "campaign-local": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/solidarity-campaigns/campaign-preview.routes.ts",
+                  "with": "src/app/solidarity-campaigns/campaign-preview.routes.development.ts"
+                },
+                {
+                  "replace": "src/app/admin/core/admin-api.config.ts",
+                  "with": "src/app/admin/core/admin-api.config.campaign-local.ts"
+                },
+                {
+                  "replace": "src/app/admin/pages/campaign/admin-campaign.routes.ts",
+                  "with": "src/app/admin/pages/campaign/admin-campaign.routes.local.ts"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/solidarity-campaigns/campaign-preview.routes.ts",
+                  "with": "src/app/solidarity-campaigns/campaign-preview.routes.development.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -55,11 +92,20 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
+            "campaign-local": {
+              "buildTarget": "rescatadosTandil:build:campaign-local",
+              "proxyConfig": "proxy.campaign-admin.json"
+            },
             "production": {
               "buildTarget": "rescatadosTandil:build:production"
             },
             "development": {
-              "buildTarget": "rescatadosTandil:build:development"
+              "buildTarget": "rescatadosTandil:build:campaign-local",
+              "proxyConfig": "proxy.campaign-admin.json"
+            },
+            "campaign-public-local": {
+              "buildTarget": "rescatadosTandil:build:development",
+              "proxyConfig": "proxy.campaigns.json"
             }
           },
           "defaultConfiguration": "development"

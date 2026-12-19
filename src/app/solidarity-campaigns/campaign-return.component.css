@@ -1,0 +1,125 @@
+/* Retorno del pago: estado verificado por la API y agradecimiento con el corazón que late. */
+:host {
+  display: block;
+  --rt-bg: var(--color-bg);
+  --rt-paper: var(--color-card);
+  --rt-tint: var(--color-surface);
+  --rt-ink: var(--color-text);
+  --rt-muted: var(--color-text-muted);
+  --rt-line: var(--color-border);
+  --rt-accent: var(--color-accent);
+  --rt-button: var(--color-accent-hover);
+  --rt-button-ink: #fff;
+}
+:host-context(.dark) {
+  --rt-button: var(--color-accent);
+  --rt-button-ink: #181321;
+}
+main {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  min-height: 60vh;
+  padding-block: 3rem 4rem;
+  background: var(--rt-bg);
+  color: var(--rt-ink);
+}
+.wrap {
+  width: min(100% - 2rem, 40rem);
+  margin-inline: auto;
+}
+p {
+  text-align: center;
+  hyphens: manual;
+}
+.return-card {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  border: 1px solid var(--rt-line);
+  border-radius: 1.5rem;
+  background: var(--rt-paper);
+  text-align: center;
+}
+.return-art {
+  width: min(11rem, 50vw);
+  margin-bottom: -0.5rem;
+}
+h1 {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', Manrope, sans-serif;
+  font-size: clamp(1.8rem, 6vw, 2.8rem);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 85;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.return-card p {
+  margin: 0;
+  color: var(--rt-muted);
+}
+.receipt {
+  font-weight: 700;
+}
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.number-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  background: var(--rt-tint);
+  color: var(--rt-ink);
+  font: 800 0.95rem 'Bricolage Grotesque', Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font: 700 0.95rem Manrope, sans-serif;
+  text-decoration: none;
+}
+.primary {
+  background: var(--rt-button);
+  color: var(--rt-button-ink);
+}
+.secondary {
+  background: transparent;
+  color: var(--rt-ink);
+  border-color: var(--rt-line);
+}
+@media (hover: hover) {
+  .secondary:hover,
+  .number-chip:hover {
+    border-color: var(--rt-accent);
+    outline: 1.5px solid var(--rt-accent);
+  }
+}
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--rt-accent) 55%, transparent);
+  outline-offset: 3px;
+}
+.return-back {
+  margin: 0;
+}
