@@ -6,7 +6,7 @@ import type { CampaignProgress } from '../../../solidarity-campaigns/campaign-ap
 export type Origin = 'MANUAL' | 'ONLINE';
 export type Moderation = 'PENDING' | 'APPROVED' | 'HIDDEN';
 export type State = 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'CLOSED';
-export type LifecycleAction = 'pause' | 'resume' | 'close';
+export type LifecycleAction = 'publish' | 'pause' | 'resume' | 'close';
 export type Kind = 'CREDIT' | 'REFUND' | 'CHARGEBACK' | 'RESTORE' | 'REVIEW' | 'RECONCILIATION';
 export type Adjustment = Extract<Kind, 'REFUND' | 'CHARGEBACK' | 'RESTORE'>;
 export type Method = 'TRANSFER' | 'CASH' | 'EVENT' | 'OTHER';

@@ -14,7 +14,11 @@
         <button class="button button-secondary" type="button" (click)="refresh()">
           Actualizar
         </button>
-        @if (c.status !== 'DRAFT') {
+        @if (c.status === 'DRAFT') {
+          <button class="button button-primary" type="button" (click)="transition(operation, c, 'publish')">
+            Publicar campaña
+          </button>
+        } @else {
           <button
             class="button button-primary"
             type="button"

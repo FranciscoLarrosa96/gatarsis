@@ -1,0 +1,4 @@
+{
+  "buildCommand": "npm run prod:campaign",
+  "outputDirectory": "dist/rescatadosTandil/browser"
+}

@@ -50,13 +50,17 @@ export function exactCents(text: string, signed = false): number | undefined {
 }
 
 const actions: Record<LifecycleAction, [string, string]> = {
+  publish: [
+    'Publicar campaña',
+    'La campaña pasará a estar activa. La visibilidad del mural y los cobros dependen de la configuración del servidor.',
+  ],
   pause: [
     'Pausar campaña',
     'La pausa impide nuevas intenciones online. Los pagos ya admitidos siguen sujetos a conciliación.',
   ],
   resume: [
     'Reanudar campaña',
-    'La campaña vuelve a estar activa. El checkout local sigue deshabilitado.',
+    'La campaña vuelve a estar activa. Los cobros dependen de la configuración del servidor.',
   ],
   close: [
     'Cerrar campaña',
