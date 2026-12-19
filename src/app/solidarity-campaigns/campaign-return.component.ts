@@ -15,6 +15,7 @@ import { catchError, EMPTY, expand, map, of, startWith, switchMap, timer } from 
 import { ClipboardService } from '../core/services/clipboard.service';
 import { ShareService } from '../core/services/share.service';
 import { AppFooterComponent } from '../shared/components/app-footer/app-footer.component';
+import { BottomNavigationComponent } from '../shared/components/bottom-navigation/bottom-navigation.component';
 import { AppHeaderComponent } from '../shared/components/app-header/app-header.component';
 import {
   CAMPAIGN_ENVIRONMENT,
@@ -41,7 +42,7 @@ function pending(donation: DonationStatus) {
 }
 
 @Component({
-  imports: [AppHeaderComponent, AppFooterComponent, RouterLink, CampaignArtComponent],
+  imports: [AppHeaderComponent, BottomNavigationComponent, AppFooterComponent, RouterLink, CampaignArtComponent],
   templateUrl: './campaign-return.component.html',
   styleUrl: './campaign-return.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -8,7 +8,7 @@ import {
   input,
 } from '@angular/core';
 
-export type CampaignArtKind = 'cat' | 'sparkles' | 'stethoscope' | 'paws' | 'heartbeat';
+export type CampaignArtKind = 'sparkles' | 'stethoscope' | 'paws' | 'heartbeat';
 
 /**
  * Ilustraciones vectoriales de la campaña. Son decorativas (aria-hidden) y se animan
@@ -20,30 +20,6 @@ export type CampaignArtKind = 'cat' | 'sparkles' | 'stethoscope' | 'paws' | 'hea
   host: { 'aria-hidden': 'true', '[class]': '"art art-" + kind()' },
   template: `
     @switch (kind()) {
-      @case ('cat') {
-        <svg viewBox="0 0 120 150" focusable="false">
-          <g class="cat-tail">
-            <path class="ink" d="M30 138c-16 2-26-8-24-22 1-9 8-14 14-12" />
-          </g>
-          <g class="cat-body">
-            <path
-              class="fill ink"
-              d="M36 146c-17 0-23-16-19-36 4-20 16-35 32-37 17-2 31 13 35 33 4 21-1 40-22 40z"
-            />
-            <path class="ink thin" d="M55 106v38M69 108l1 36" />
-            <path class="ink thin" d="M50 145h10M64 145h11" />
-          </g>
-          <g class="cat-head">
-            <path class="fill ink ear-l" d="M46 44 43 18l19 14" />
-            <path class="fill ink ear-r" d="m70 31 19-10-2 27" />
-            <path class="fill ink" d="M40 52c0-15 11-25 25-25s24 10 24 25-11 24-24 24-25-9-25-24z" />
-            <path class="ink thin" d="M52 50q4-4 8 0M70 48q4-4 8 0" />
-            <path class="nose" d="m65 57-3-2.4h6z" />
-            <path class="ink thin" d="M65 58q-2 4-5 3M65 58q2 4 5 3" />
-            <path class="ink whisker" d="M50 60 33 57M50 64l-16 2M80 58l16-4M80 62l16 1" />
-          </g>
-        </svg>
-      }
       @case ('sparkles') {
         @for (spark of sparks; track $index) {
           <svg
@@ -143,32 +119,6 @@ export type CampaignArtKind = 'cat' | 'sparkles' | 'stethoscope' | 'paws' | 'hea
     .thin {
       stroke-width: 2.2;
     }
-    .whisker {
-      stroke-width: 1.4;
-      opacity: 0.7;
-    }
-    .nose {
-      fill: #e58fb0;
-    }
-
-    /* Gato: respira, mueve la cola y de vez en cuando una oreja. */
-    .cat-tail {
-      transform-origin: 20px 104px;
-      transform-box: view-box;
-    }
-    .cat-body {
-      transform-origin: 50% 100%;
-      transform-box: fill-box;
-    }
-    .cat-head {
-      transform-origin: 64px 72px;
-      transform-box: view-box;
-    }
-    .ear-r {
-      transform-origin: 80px 46px;
-      transform-box: view-box;
-    }
-
     /* Destellos alrededor del mosaico */
     :host(.art-sparkles) {
       position: absolute;
@@ -237,18 +187,6 @@ export type CampaignArtKind = 'cat' | 'sparkles' | 'stethoscope' | 'paws' | 'hea
       transform-origin: center;
     }
 
-    .cat-tail {
-      animation: tail 3.4s ease-in-out infinite alternate;
-    }
-    .cat-body {
-      animation: breathe 4s ease-in-out infinite;
-    }
-    .cat-head {
-      animation: look 7s ease-in-out infinite;
-    }
-    .ear-r {
-      animation: twitch 5.5s ease-out infinite;
-    }
     .spark {
       animation: twinkle 2.8s ease-in-out infinite both;
     }
@@ -303,47 +241,6 @@ export type CampaignArtKind = 'cat' | 'sparkles' | 'stethoscope' | 'paws' | 'hea
       animation-delay: 1.2s;
     }
 
-    @keyframes tail {
-      from {
-        transform: rotate(-6deg);
-      }
-      to {
-        transform: rotate(10deg);
-      }
-    }
-    @keyframes breathe {
-      0%,
-      100% {
-        transform: scaleY(1);
-      }
-      50% {
-        transform: scaleY(1.025);
-      }
-    }
-    @keyframes look {
-      0%,
-      40%,
-      100% {
-        transform: rotate(0deg);
-      }
-      50%,
-      80% {
-        transform: rotate(-7deg);
-      }
-    }
-    @keyframes twitch {
-      0%,
-      90%,
-      100% {
-        transform: rotate(0deg);
-      }
-      93% {
-        transform: rotate(-14deg);
-      }
-      96% {
-        transform: rotate(4deg);
-      }
-    }
     @keyframes twinkle {
       0%,
       100% {

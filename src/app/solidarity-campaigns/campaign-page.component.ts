@@ -28,9 +28,11 @@ import {
 import { ShareService } from '../core/services/share.service';
 import { ClipboardService } from '../core/services/clipboard.service';
 import { AppFooterComponent } from '../shared/components/app-footer/app-footer.component';
+import { BottomNavigationComponent } from '../shared/components/bottom-navigation/bottom-navigation.component';
 import { AppHeaderComponent } from '../shared/components/app-header/app-header.component';
 import { IconComponent } from '../shared/components/icon/icon.component';
 import { CAMPAIGN_ENVIRONMENT, CampaignApi, CampaignHeart, Section } from './campaign-api';
+import { CampaignGoalBurstDirective } from './campaign-goal-burst.directive';
 import { CampaignCasesComponent } from './campaign-cases.component';
 import { CampaignArtComponent } from './campaign-art.component';
 import { CampaignDonationComponent } from './campaign-donation.component';
@@ -64,10 +66,12 @@ function load<T>(request: Observable<T>): Observable<Result<T>> {
 @Component({
   imports: [
     AppHeaderComponent,
+    BottomNavigationComponent,
     AppFooterComponent,
     RouterLink,
     CampaignDonationComponent,
     HeartMosaicComponent,
+    CampaignGoalBurstDirective,
     CampaignArtComponent,
     CampaignCasesComponent,
     IconComponent,

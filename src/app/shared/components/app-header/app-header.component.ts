@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -16,7 +16,7 @@ import { IconComponent } from '../icon/icon.component';
   imports: [RouterLink, RouterLinkActive, IconComponent],
   template: `
     <header class="surface-glass w-full border-b lg:sticky lg:top-0 z-50">
-      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 justify-between px-4 sm:px-6 lg:px-8">
         <a
           routerLink="/"
           class="flex items-center gap-2 text-lg font-extrabold text-[var(--color-accent)]"
@@ -26,8 +26,7 @@ import { IconComponent } from '../icon/icon.component';
         </a>
 
         <nav
-          class="hidden items-center gap-2 text-sm font-semibold lg:flex xl:gap-3"
-          [class.campaign-navigation]="campaignPath()"
+          class="hidden items-center gap-1 whitespace-nowrap text-sm font-semibold lg:flex"
           aria-label="Principal"
         >
           <a
@@ -87,26 +86,24 @@ import { IconComponent } from '../icon/icon.component';
             <app-icon name="ticket" class="size-4" />
             <span>Rifa</span>
           </a>
-          @if (showCommerce()) {
-            <a
-              routerLink="/tienda"
-              routerLinkActive="nav-active"
-              class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-[var(--color-text)] transition hover:bg-[var(--color-recovering-bg)] hover:text-[var(--color-accent)]"
-              ariaCurrentWhenActive="page"
-            >
-              <app-icon name="shop" class="size-4" />
-              <span>Tienda Online</span>
-            </a>
-            <a
-              routerLink="/carrito"
-              routerLinkActive="nav-active"
-              class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-[var(--color-text)] transition hover:bg-[var(--color-recovering-bg)] hover:text-[var(--color-accent)]"
-              ariaCurrentWhenActive="page"
-            >
-              <app-icon name="cart" class="size-4" />
-              <span>Carrito ({{ cart.totalItems() }})</span>
-            </a>
-          }
+          <a
+            routerLink="/tienda"
+            routerLinkActive="nav-active"
+            class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-[var(--color-text)] transition hover:bg-[var(--color-recovering-bg)] hover:text-[var(--color-accent)]"
+            ariaCurrentWhenActive="page"
+          >
+            <app-icon name="shop" class="size-4" />
+            <span>Tienda Online</span>
+          </a>
+          <a
+            routerLink="/carrito"
+            routerLinkActive="nav-active"
+            class="inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-[var(--color-text)] transition hover:bg-[var(--color-recovering-bg)] hover:text-[var(--color-accent)]"
+            ariaCurrentWhenActive="page"
+          >
+            <app-icon name="cart" class="size-4" />
+            <span>Carrito ({{ cart.totalItems() }})</span>
+          </a>
         </nav>
 
         <div class="flex items-center gap-2">
@@ -140,15 +137,25 @@ import { IconComponent } from '../icon/icon.component';
     </header>
   `,
   styles: `
-    @media (64rem <= width < 80rem) {
-      .campaign-navigation { gap: .25rem; }
-      .campaign-navigation a { padding-inline: .5rem; white-space: nowrap; }
+    nav app-icon {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+    nav a { padding-inline: 0.625rem; }
+    @media (width < 80rem) {
+      nav a { padding-inline: 0.375rem; }
+    }
+    @media (width < 73rem) {
+      nav app-icon { display: none; }
+    }
+    @media (width < 23rem) {
+      header > div { padding-inline: 0.625rem; gap: 0.25rem; }
+      header > div > a { font-size: 1rem; gap: 0.25rem; }
+      header > div > div { gap: 0.25rem; }
     }
   `,
 })
 export class AppHeaderComponent {
-  readonly showCommerce = input(true);
-
   protected readonly theme = inject(ThemeService);
   protected readonly cart = inject(CartStore);
   protected readonly brandName = SITE_CONFIG.brandName;

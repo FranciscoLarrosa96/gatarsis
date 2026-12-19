@@ -7,7 +7,7 @@
   #dialog
   class="donation-dialog"
   aria-labelledby="campaign-donation-title"
-  (cancel)="busy() && $event.preventDefault()"
+  (cancel)="busy() ? $event.preventDefault() : null"
   (click)="closeOnBackdrop($event, dialog)"
 >
   <div class="dialog-inner">
@@ -142,13 +142,13 @@
           <label for="campaign-message">Dedicatoria <small>opcional</small></label>
           <textarea
             id="campaign-message"
-            maxlength="180"
+            [maxLength]="messageLimit"
             rows="3"
             aria-describedby="campaign-message-count"
             [value]="message()"
             (input)="message.set($any($event.target).value)"
           ></textarea>
-          <p class="help" id="campaign-message-count">{{ message().length }} de 180 caracteres</p>
+          <p class="help" id="campaign-message-count">{{ message().length }} de {{ messageLimit }} caracteres</p>
           <label class="checkbox"
             ><input
               type="checkbox"

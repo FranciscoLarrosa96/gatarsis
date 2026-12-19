@@ -14,7 +14,7 @@ export const previewCampaign = {
   heartGoal: 850,
   blockSize: 100,
   maxQuantity: 100,
-  messageMaxLength: 180,
+  messageMaxLength: 500,
   media: {
     hero: {
       url: 'images/cases/tiky/04.avif',

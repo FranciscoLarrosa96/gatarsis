@@ -187,11 +187,13 @@ h2 {
   max-width: 36rem;
   justify-self: center;
 }
-.mosaic-cat {
+.goal-burst {
   position: absolute;
-  left: -1%;
-  bottom: -2%;
-  width: 21%;
+  left: -15%;
+  bottom: 0;
+  width: 130%;
+  height: 116%;
+  pointer-events: none;
 }
 .mosaic-badge {
   position: absolute;
@@ -225,6 +227,45 @@ h2 {
 .stats-fine {
   font-size: 0.8rem;
   color: var(--mv-muted);
+}
+.goal-thanks {
+  margin-top: 1.1rem;
+  text-align: center;
+  color: var(--mv-accent);
+}
+.goal-thanks strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  font: 800 clamp(1.7rem, 2.5vw, 2.15rem)/1.12 var(--mv-display);
+  letter-spacing: -0.04em;
+}
+.goal-thanks strong::before,
+.goal-thanks strong::after {
+  content: '';
+  width: 0.72em;
+  height: 0.85em;
+  background: currentColor;
+  clip-path: polygon(0 47%, 75% 47%, 75% 54%, 0 59%, 0 47%,
+    18% 0, 87% 27%, 83% 34%, 12% 10%, 18% 0, 0 47%,
+    14% 90%, 83% 68%, 87% 75%, 20% 100%, 14% 90%, 0 47%);
+}
+.goal-thanks strong::after {
+  transform: scaleX(-1);
+}
+.goal-thanks p {
+  margin: 0.35rem 0 0;
+  color: var(--mv-ink);
+  font-size: 0.98rem;
+  text-align: center;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .goal-thanks { animation: thank-you 500ms ease-out both; }
+  @keyframes thank-you {
+    from { opacity: 0; transform: translateY(8px); }
+  }
 }
 .stats-note {
   margin: 0;
@@ -386,12 +427,20 @@ h2 {
 }
 
 .explore-body {
+  position: relative;
   display: grid;
   gap: 1.5rem;
   margin-top: 1rem;
 }
+/* Angular usa la posición del ancla al navegar por número. */
+#bloque {
+  position: absolute;
+  top: 0;
+}
+@media (min-width: 64rem) {
+  #bloque { top: -5.5rem; }
+}
 .block-title {
-  scroll-margin-top: 5.5rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -583,7 +632,7 @@ h2 {
     position: fixed;
     left: 0.75rem;
     right: 0.75rem;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    bottom: calc(4.25rem + max(0.5rem, env(safe-area-inset-bottom)));
     z-index: 40;
     max-height: 60dvh;
     overflow-y: auto;

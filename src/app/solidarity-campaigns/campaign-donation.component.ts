@@ -55,8 +55,9 @@ export class CampaignDonationComponent {
       this.count() > 0 &&
       this.count() <= this.campaign().maxOnlineQuantity,
   );
+  protected readonly messageLimit = 500;
   protected readonly validRecognition = computed(
-    () => this.name().length <= 60 && this.message().length <= 180,
+    () => this.name().length <= 60 && this.message().length <= this.messageLimit,
   );
   protected readonly suggested = computed(() =>
     [1, 3, 5, 10].filter((quantity) => quantity <= this.campaign().maxOnlineQuantity),

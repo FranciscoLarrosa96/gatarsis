@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { RESCUE_CASES } from '../data/rescue-cases.data';
 import {
   CAMPAIGN_ENVIRONMENT,
   CampaignApi,
@@ -80,26 +81,54 @@ describe('campaign living mural', () => {
     return requests[requests.length - 1];
   }
 
-  it('links the centered rescue and wraps in both directions with reduced motion', async () => {
+  it('keeps the shared desktop and mobile destinations on the mural', async () => {
+    const fixture = await render(0);
+    lastMuralRequest().flush({ section: 'MAIN', page: 1, pageSize: 25, totalCount: 0, hearts: [] });
+    for (const selector of ['app-header nav', 'app-bottom-navigation nav']) {
+      const nav: HTMLElement = fixture.nativeElement.querySelector(selector);
+      const links = [...nav.querySelectorAll('a')].map(link => link.getAttribute('href'));
+      expect(links).toEqual(expect.arrayContaining([
+        '/', '/casos', '/adopciones', '/donde-va-tu-ayuda', '/rifa', '/tienda', '/carrito',
+      ]));
+    }
+  });
+
+  it('shows the campaign spiral and wraps in both directions with reduced motion', async () => {
     const fixture = await render(0);
     lastMuralRequest().flush({ section: 'MAIN', page: 1, pageSize: 25, totalCount: 0, hearts: [] });
     const gallery: HTMLElement = fixture.nativeElement.querySelector('app-campaign-cases');
     const photos = gallery.querySelectorAll('img');
-    expect(photos.length).toBeGreaterThan(2);
+    expect(photos).toHaveLength(13 + RESCUE_CASES.length);
+    expect(new Set([...photos].map(photo => photo.src)).size).toBe(photos.length);
+    const centered = () => gallery.querySelector('[aria-current="true"] img');
     expect([...photos].every(photo => photo.alt)).toBe(true);
     const link = gallery.querySelector('a')!;
-    expect(link.getAttribute('href')).toBe('/casos/tiky');
+    expect(link.getAttribute('href')).toBe('/casos/' + RESCUE_CASES[0].slug);
     gallery.querySelector<HTMLButtonElement>('[aria-label="Caso anterior"]')!.click();
     fixture.detectChanges();
-    expect(link.getAttribute('href')).toBe('/casos/tom');
+    expect(centered()).toBe(photos[photos.length - 1]);
     gallery.querySelector<HTMLButtonElement>('[aria-label="Caso siguiente"]')!.click();
     fixture.detectChanges();
-    expect(link.getAttribute('href')).toBe('/casos/tiky');
+    expect(centered()).toBe(photos[0]);
+    const next = gallery.querySelector<HTMLButtonElement>('[aria-label="Caso siguiente"]')!;
+    for (const photo of photos) {
+      const rescue = RESCUE_CASES.find(item => item.coverImage.src ===
+        photo.src.replace('/upload/w_320,f_auto,q_auto/', '/upload/'));
+      expect(centered()).toBe(photo);
+      expect(link.getAttribute('href')).toBe(rescue ? '/casos/' + rescue.slug : '/casos');
+      next.click();
+      fixture.detectChanges();
+    }
+    expect(centered()).toBe(photos[0]);
   });
 
   it('places exactly the goal inside the heart, filling from the tip', () => {
     const { units } = heartUnits(850);
     expect(units).toHaveLength(850);
+    expect(units[0].x).toBe(0);
+    const positions = new Set(units.map(({ x, y }) => x + ',' + y));
+    expect(positions.size).toBe(850);
+    expect(units.every(({ x, y }) => positions.has(-x + ',' + y))).toBe(true);
     expect(units[0].y).toBeLessThanOrEqual(units[849].y);
   });
 
@@ -137,5 +166,8 @@ describe('campaign living mural', () => {
     expect(page.querySelector('.mosaic-badge')?.textContent).toContain('+25');
     expect(page.querySelector('app-heart-mosaic')?.classList.contains('complete')).toBe(true);
     expect(page.textContent).toContain('100%');
+    expect(page.querySelector('.goal-thanks')?.textContent).toContain('¡Lo logramos!');
+    expect(page.querySelector('.goal-thanks')?.textContent).toContain('850 corazones');
+    expect(page.textContent).toContain('25 adicionales');
   });
 });

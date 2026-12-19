@@ -1,4 +1,4 @@
-<app-header [showCommerce]="false" />
+<app-header />
 <main id="contenido">
   @if (!env.release) {
     <div class="preview-note">
@@ -48,7 +48,11 @@
             [filled]="progress()?.value?.completedHearts ?? 0"
             (pickPosition)="pickPosition($event)"
           />
-          <app-campaign-art kind="cat" class="mosaic-cat" />
+          <canvas
+            class="goal-burst"
+            aria-hidden="true"
+            [appGoalBurst]="progress()?.value ? goalReached() : null"
+          ></canvas>
           @if (progress()?.value?.extraHearts; as extra) {
             <p class="mosaic-badge">+{{ extra }} adicionales</p>
           }
@@ -61,33 +65,35 @@
                 <b>{{ current.completedHearts }}</b>
                 <span>{{
                   goalReached()
-                    ? 'corazones (meta: ' + campaign.heartGoal + ')'
+                    ? 'corazones'
                     : 'de ' + campaign.heartGoal + ' corazones'
                 }}</span>
               </p>
               <p class="stat">
                 <b>{{ money(current.grossRaisedInCents, campaign.currency) }}</b>
-                <span>de {{ money(current.goalInCents, campaign.currency) }}</span>
+                <span>{{ goalReached() && !current.extraHearts
+                  ? 'recaudados'
+                  : 'de ' + money(current.goalInCents, campaign.currency) }}</span>
               </p>
               <p class="stat">
                 <b>{{ percent() }}%</b>
                 <span>{{ goalReached() ? 'meta cumplida' : 'de la meta' }}</span>
               </p>
             </div>
-            <p class="stats-note">
-              @if (goalReached()) {
-                ¡Llegamos a los {{ campaign.heartGoal }} corazones!
-                @if (current.extraHearts) {
+            @if (goalReached()) {
+              <div class="goal-thanks" role="status">
+                <strong>¡Lo logramos!</strong>
+                <p>Gracias por llenar el mural con {{ campaign.heartGoal }} corazones.</p>
+              </div>
+              @if (current.extraHearts) {
+                <p class="stats-note">
                   Los {{ current.extraHearts }} adicionales también van a
                   {{ campaign.surplusPurpose | lowercase }}.
-                }
-              } @else if (current.completedHearts === 0) {
-                El mural espera su primer corazón: se enciende en la punta.
-              } @else {
-                Cada punto es un corazón. Tocá el dibujo para ir a ese bloque.
+                </p>
               }
-            </p>
-            <p class="stats-fine">Aportes confirmados vigentes, antes de comisiones.</p>
+            } @else if (current.completedHearts > 0) {
+              <p class="stats-note">Cada punto es un corazón. Tocá el dibujo para ir a ese bloque.</p>
+            }
             @if (progress()?.state === 'stale') {
               <p class="stats-fine" role="status">
                 Mostramos el último progreso disponible.
@@ -171,9 +177,10 @@
         </div>
 
         <div class="explore-body">
+          <span id="bloque" aria-hidden="true"></span>
           <div>
             @if (blockRange(); as range) {
-              <p class="block-title" id="bloque">
+              <p class="block-title">
                 @if (section() === 'MAIN') {
                   Lugares {{ range.start }} al {{ range.end }}
                 } @else {
@@ -383,3 +390,4 @@
   }
 </main>
 <app-footer />
+<app-bottom-navigation />

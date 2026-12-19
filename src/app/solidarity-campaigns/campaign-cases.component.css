@@ -2,85 +2,51 @@
   display: block;
   min-width: 0;
   container-type: inline-size;
-  --factor: 1.43;
-}
-section {
-  --size: clamp(145px, 38cqw, 220px);
-  --radius: calc((var(--size) + 25px) * var(--factor));
 }
 .stage {
-  height: calc(var(--size) + 125px);
+  position: relative;
+  height: clamp(420px, 145cqw, 600px);
   margin-bottom: 10px;
-  overflow: clip;
-  display: grid;
-  place-items: center;
-  perspective: 2500px;
+  isolation: isolate;
+  overflow: hidden;
+  perspective: 1000px;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
-  background: radial-gradient(ellipse at 50% 65%, var(--mv-tint-strong), transparent 70%);
+  mask-image: linear-gradient(transparent, black 14%, black 86%, transparent);
 }
 .stage:active {
   cursor: grabbing;
 }
-.camera,
-.case-ring,
 .card {
-  transform-style: preserve-3d;
-}
-.camera {
-  width: var(--size);
-  height: var(--size);
-  transform: translateZ(calc(-1 * var(--radius))) rotateX(-5deg);
-}
-.case-ring,
-.card,
-.card::after,
-.card::before,
-img,
-.card span {
   position: absolute;
-  inset: 0;
-}
-.card {
-  border-radius: 12px;
+  top: 50%;
+  left: 50%;
+  width: 100px;
+  height: 100px;
+  opacity: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 10px;
   background: var(--mv-tint-strong);
-  box-shadow: 0 6px 14px #1008241c;
-}
-.card::before,
-.card::after {
-  content: '';
-  background: #000;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.card::before {
-  transform: rotateY(180deg) translateZ(1px);
-  opacity: 0.64;
-}
-.card::after {
-  opacity: var(--shade);
-}
-.card span,
-.card::before,
-.card::after {
-  backface-visibility: hidden;
+  box-shadow: 0 14px 38px rgb(8 6 18 / 20%);
+  will-change: transform, opacity, filter;
 }
 .card span {
-  display: grid;
-  place-items: center;
-  font: 700 1.25rem var(--mv-display);
-  visibility: hidden;
+  display: none;
+  padding: 6px;
+  font-size: 0.75rem;
+  text-align: center;
 }
 img[hidden] + span {
-  visibility: visible;
+  display: grid;
+  place-items: center;
+  height: 100%;
 }
 img {
   height: 100%;
   width: 100%;
-  border-radius: inherit;
   object-fit: cover;
-  object-position: calc(50% + var(--shift)) center;
   pointer-events: none;
 }
 .controls {
@@ -124,14 +90,4 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--mv-accent);
   outline-offset: -2px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  :host(.entered) .camera {
-    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-@keyframes rise {
-  from {
-    transform: translateY(60%) translateZ(calc(-1 * var(--radius))) rotateX(-15deg);
-  }
 }

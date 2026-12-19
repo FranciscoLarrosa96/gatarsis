@@ -28,6 +28,25 @@ interface Unit {
  * arriba, del centro hacia afuera. La unidad i representa la posición i + 1 del mural.
  */
 export function heartUnits(goal: number): { units: Unit[]; step: number } {
+  // Perfil de la campaña, de arriba hacia abajo. El hueco separa los dos lóbulos.
+  const widths = [
+    10, 18, 24, 28, 32, 34, 36, 36, 37, 37, 37, 37, 36, 36, 35, 34, 33, 32,
+    31, 29, 28, 26, 24, 22, 20, 18, 16, 15, 13, 11, 9, 7, 5, 3, 1,
+  ];
+  const gaps = [13, 9, 6, 4, 2, 1];
+  if (goal === widths.reduce((sum, count) => sum + count, 0)) {
+    const units: Unit[] = [];
+    for (let row = widths.length - 1; row >= 0; row--) {
+      const count = widths[row];
+      const y = -row * 0.94;
+      if (count % 2) units.push({ x: 0, y });
+      for (let i = 0; i < Math.floor(count / 2); i++) {
+        const x = i + (count % 2 ? 1 : 0.5) + (gaps[row] ?? 0) / 2;
+        units.push({ x: -x, y }, { x, y });
+      }
+    }
+    return { units, step: 1 };
+  }
   const f = (x: number, y: number) => (x * x + y * y - 1) ** 3 - x * x * y ** 3;
   for (let cols = 8; cols < 400; cols++) {
     const step = 2.7 / cols;
@@ -82,6 +101,38 @@ export function heartUnits(goal: number): { units: Unit[]; step: number } {
         center / contain no-repeat;
       transform-origin: 50% 55%;
     }
+    :host::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 42%, var(--mosaic-on), transparent 66%);
+      opacity: 0.09;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :host(:not(.complete)) {
+        transform-origin: 50% 52%;
+        animation: heartbeat 4s ease-in-out infinite;
+      }
+      :host(:not(.complete))::before {
+        animation: glow 4s ease-in-out infinite;
+      }
+      :host(:not(.complete):hover), :host(:not(.complete):hover)::before {
+        animation-play-state: paused;
+      }
+    }
+    @keyframes heartbeat {
+      0%, 33%, 100% { transform: scale(1); }
+      7% { transform: scale(1.026); }
+      14% { transform: scale(0.998); }
+      21% { transform: scale(1.016); }
+    }
+    @keyframes glow {
+      0%, 38%, 100% { opacity: 0.09; }
+      8% { opacity: 0.22; }
+      15% { opacity: 0.12; }
+      23% { opacity: 0.18; }
+    }
     canvas.settle {
       animation: lubdub 1.3s ease-in-out 1;
     }
@@ -90,6 +141,10 @@ export function heartUnits(goal: number): { units: Unit[]; step: number } {
     }
     :host(.complete) .ripple {
       animation: ripple 1.6s ease-out infinite;
+    }
+    :host(:not(.complete)), :host(:not(.complete))::before,
+    :host(.complete) canvas, :host(.complete) .ripple {
+      animation-play-state: var(--mural-play, running);
     }
     @keyframes lubdub {
       0%,
@@ -146,6 +201,7 @@ export class HeartMosaicComponent {
   private frame = 0;
   private positions: [number, number][] = [];
   private size = 0;
+  private silhouettes: Path2D[] = [];
   private readonly path = typeof Path2D === 'undefined' ? null : new Path2D(HEART_PATH);
 
   constructor() {
@@ -182,9 +238,11 @@ export class HeartMosaicComponent {
   }
 
   protected pick(event: MouseEvent) {
-    const rect = this.canvas().nativeElement.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+    const canvas = this.canvas().nativeElement;
+    const rect = canvas.getBoundingClientRect();
+    // El latido escala el elemento, pero las posiciones se guardan en píxeles sin escalar.
+    const x = (event.clientX - rect.left) * canvas.clientWidth / rect.width;
+    const y = (event.clientY - rect.top) * canvas.clientHeight / rect.height;
     let best = -1;
     let distance = Infinity;
     this.positions.forEach(([px, py], index) => {
@@ -207,7 +265,11 @@ export class HeartMosaicComponent {
     canvas.height = Math.round(height * ratio);
     canvas.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
     const { units, step } = this.layout();
-    if (!units.length) return;
+    if (!units.length) {
+      this.silhouettes = [];
+      this.positions = [];
+      return;
+    }
     const xs = units.map((u) => u.x);
     const ys = units.map((u) => u.y);
     const minX = Math.min(...xs);
@@ -223,6 +285,18 @@ export class HeartMosaicComponent {
       offsetX + (u.x - minX) * scale,
       offsetY + (maxY - u.y) * scale,
     ]);
+    // Guardar las figuras en coordenadas del mural para compartir un único degradado.
+    const path = this.path;
+    if (!path) return;
+    const unitScale = this.size / 24;
+    this.silhouettes = this.positions.map(([x, y]) => {
+      const shape = new Path2D();
+      const matrix = new DOMMatrix()
+        .translate(x - this.size / 2, y - this.size / 2)
+        .scale(unitScale);
+      shape.addPath(path, matrix);
+      return shape;
+    });
   }
 
   private draw(count: number) {
@@ -231,16 +305,16 @@ export class HeartMosaicComponent {
     if (!context || !this.path) return;
     const style = getComputedStyle(this.host);
     const on = style.getPropertyValue('--mosaic-on').trim();
-    const off = style.getPropertyValue('--mosaic-off').trim();
+    const base = style.getPropertyValue('--mosaic-off').trim();
+    const off = context.createLinearGradient(0, 0, 0, canvas.clientHeight);
+    off.addColorStop(0, 'color-mix(in srgb, ' + on + ' 34%, ' + base + ')');
+    off.addColorStop(0.52, 'color-mix(in srgb, ' + on + ' 16%, ' + base + ')');
+    off.addColorStop(1, base);
     context.clearRect(0, 0, canvas.width, canvas.height);
-    const scale = this.size / 24;
-    this.positions.forEach(([x, y], index) => {
-      context.save();
-      context.translate(x - this.size / 2, y - this.size / 2);
-      context.scale(scale, scale);
-      context.fillStyle = index < count ? on : off;
-      context.fill(this.path!);
-      context.restore();
+    context.fillStyle = on;
+    this.silhouettes.forEach((shape, index) => {
+      if (index === count) context.fillStyle = off;
+      context.fill(shape);
     });
   }
 

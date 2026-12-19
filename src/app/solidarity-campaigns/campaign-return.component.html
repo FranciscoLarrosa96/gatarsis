@@ -1,4 +1,4 @@
-<app-header [showCommerce]="false" />
+<app-header />
 <main id="contenido" class="wrap campaign-message">
   <section class="return-card" aria-live="polite">
     @if (confirmed()) {
@@ -62,3 +62,4 @@
   <p class="return-back"><a class="primary" [routerLink]="env.path" fragment="explorar">Volver al mural</a></p>
 </main>
 <app-footer />
+<app-bottom-navigation />

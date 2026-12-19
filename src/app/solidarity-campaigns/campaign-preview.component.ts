@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
 import { ClipboardService } from '../core/services/clipboard.service';
 import { ShareService } from '../core/services/share.service';
 import { AppFooterComponent } from '../shared/components/app-footer/app-footer.component';
+import { BottomNavigationComponent } from '../shared/components/bottom-navigation/bottom-navigation.component';
 import { AppHeaderComponent } from '../shared/components/app-header/app-header.component';
 import { IconComponent } from '../shared/components/icon/icon.component';
 import {
@@ -30,7 +31,7 @@ import {
 type Stage = 'amount' | 'recognition' | 'summary' | 'result';
 
 @Component({
-  imports: [AppFooterComponent, AppHeaderComponent, IconComponent, RouterLink],
+  imports: [AppFooterComponent, AppHeaderComponent, BottomNavigationComponent, IconComponent, RouterLink],
   templateUrl: './campaign-preview.component.html',
   styleUrls: ['./campaign-preview.component.css', './campaign-preview-donation.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

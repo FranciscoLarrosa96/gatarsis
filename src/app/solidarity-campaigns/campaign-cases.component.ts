@@ -9,7 +9,12 @@ import {
   NgZone,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { RESCUE_CASES } from '../data/rescue-cases.data';
+import { RescueCasesService } from '../core/services/rescue-cases.service';
+
+function smoothstep(start: number, value: number) {
+  const t = Math.max(0, Math.min(1, (value - start) / (1 - start)));
+  return t * t * (3 - 2 * t);
+}
 
 @Component({
   selector: 'app-campaign-cases',
@@ -35,34 +40,26 @@ import { RESCUE_CASES } from '../data/rescue-cases.data';
         (pointerup)="end($event)"
         (pointercancel)="end($event)"
       >
-        <div class="camera">
-          <div class="case-ring">
-            @for (item of cases; track item.slug; let i = $index) {
-              <div
-                class="card"
-                [attr.data-index]="i"
-                [style.transform]="'rotateY(' + i * angle + 'deg) translateZ(var(--radius))'"
-              >
-                <img
-                  [src]="item.photo"
-                  [alt]="item.coverImage.alt"
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
-                  (error)="fallback($event, i)"
-                />
-                <span aria-hidden="true">{{ item.name }}</span>
-              </div>
-            }
+        @for (item of cases; track item.photo; let i = $index) {
+          <div class="card" [attr.data-index]="i" [attr.aria-current]="index() === i ? true : null">
+            <img
+              [src]="item.photo"
+              [alt]="item.alt"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              (error)="fallback($event, i)"
+            />
+            <span aria-hidden="true">{{ item.alt }}</span>
           </div>
-        </div>
+        }
       </div>
       <div class="controls">
         <button type="button" aria-label="Caso anterior" (click)="step(-1)">
           <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
-        <a [routerLink]="['/casos', cases[index()].slug]" (focus)="paused.set(true)">
-          Conocé a {{ cases[index()].name }} <span aria-hidden="true">↗</span>
+        <a [routerLink]="cases[index()].link" (focus)="paused.set(true)">
+          {{ cases[index()].label }} <span aria-hidden="true">↗</span>
         </a>
         <button type="button" aria-label="Caso siguiente" (click)="step(1)">
           <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
@@ -82,14 +79,40 @@ import { RESCUE_CASES } from '../data/rescue-cases.data';
   styleUrl: './campaign-cases.component.css',
 })
 export class CampaignCasesComponent {
-  readonly cases = RESCUE_CASES.map((item) => ({
-    ...item,
-    photo: item.coverImage.src.replace(
-      '/upload/',
-      '/upload/c_fill,g_auto,w_520,h_520,f_auto,q_auto/',
-    ),
+  private readonly campaignPhotos = [
+    ['v1797674643/WhatsApp_Image_2026-12-19_at_07.02.00_1.jpg', 'Gata negra con sus crías'],
+    ['v1797674643/WhatsApp_Image_2026-12-19_at_07.02.00.jpg', 'Gata atigrada amamantando a sus gatitos'],
+    ['v1797675015/WhatsApp_Image_2026-12-19_at_07.07.04.jpg', 'Dos gatitos grises dormidos'],
+    ['v1797675015/WhatsApp_Image_2026-12-19_at_07.05.41_2.jpg', 'Dobby, gatito naranja y blanco'],
+    ['v1797675015/WhatsApp_Image_2026-12-19_at_07.05.41_1.jpg', 'Canela, gatita tricolor'],
+    ['v1797675015/WhatsApp_Image_2026-12-19_at_07.05.41.jpg', 'Pirata, gatito gris y blanco'],
+    ['v1797675015/WhatsApp_Image_2026-12-19_at_07.05.41_3.jpg', 'Mango, gatito naranja'],
+    ['v1797675015/WhatsApp_Image_2026-12-19_at_07.05.40_1.jpg', 'Bandido, gatito gris'],
+    ['v1797675016/WhatsApp_Image_2026-12-19_at_07.05.18.jpg', 'Naranja, gatito blanco con manchas naranjas'],
+    ['v1797675016/WhatsApp_Image_2026-12-19_at_07.05.18_1.jpg', 'Uva, gatita blanca de ojos azules'],
+    ['v1797675016/WhatsApp_Image_2026-12-19_at_07.05.17.jpg', 'Pomelo, gatito color crema'],
+    ['v1797675016/WhatsApp_Image_2026-12-19_at_07.02.43.jpg', 'Gatitos acurrucados en brazos'],
+    ['v1797675016/WhatsApp_Image_2026-12-19_at_07.05.40.jpg', 'Parche, gatito blanco y naranja'],
+  ].map(([path, alt]) => ({
+    alt,
+    label: 'Ver casos',
+    link: ['/casos'],
+    original: 'https://res.cloudinary.com/r7yd5dny/image/upload/' + path,
+    photo: 'https://res.cloudinary.com/r7yd5dny/image/upload/w_320,f_auto,q_auto/' + path,
   }));
-  readonly angle = 360 / this.cases.length;
+
+  private readonly covers = inject(RescueCasesService).cases.map(({ name, slug, coverImage }) => ({
+    alt: coverImage.alt,
+    label: 'Conocé a ' + name,
+    link: ['/casos', slug],
+    original: coverImage.src,
+    photo: coverImage.src.replace('/upload/', '/upload/w_320,f_auto,q_auto/'),
+  }));
+
+  readonly cases = [
+    ...this.covers.flatMap((cover, i) => [cover, ...this.campaignPhotos.slice(i, i + 1)]),
+    ...this.campaignPhotos.slice(this.covers.length),
+  ];
   readonly index = signal(0);
   readonly paused = signal(false);
   hover = false;
@@ -111,7 +134,7 @@ export class CampaignCasesComponent {
 
   constructor() {
     afterNextRender(() => {
-      const ring = this.host.querySelector<HTMLElement>('.case-ring')!;
+      const stage = this.host.querySelector<HTMLElement>('.stage')!;
       const cards = Array.from(this.host.querySelectorAll<HTMLElement>('.card'));
       const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
       const motion = () => {
@@ -120,17 +143,43 @@ export class CampaignCasesComponent {
       };
       motion();
       media?.addEventListener('change', motion);
-      this.host.style.setProperty('--factor', String(this.cases.length / (2 * Math.PI)));
+      // InfiniteSpiral (React Bits), adaptado al perfil de la campaña.
+      const half = cards.length / 2;
+      let fit = 1;
+      let radius = 170;
       this.paint = () => {
-        ring.style.transform = 'rotateY(' + -this.position * this.angle + 'deg)';
         this.index.set(((Math.round(this.position) % cards.length) + cards.length) % cards.length);
         cards.forEach((card, i) => {
-          const rad = ((i - this.position) * this.angle * Math.PI) / 180;
-          card.style.setProperty('--shade', String(0.55 * (1 - Math.max(0, Math.cos(rad)))));
-          card.style.setProperty('--shift', -6 * Math.sin(rad) + '%');
+          // Reciclar cada tarjeta en el extremo opuesto cuando ya es transparente.
+          const delta = i - this.position;
+          const offset = delta - cards.length * Math.floor((delta + half) / cards.length);
+          const edge = Math.min(1, Math.abs(offset) / Math.min(half, 6.5));
+          const focus = Math.max(0, 1 - Math.abs(offset) / (7 * 0.65));
+          const angle = (offset * 2 * Math.PI) / 7;
+          const x = Math.sin(angle) * radius;
+          const z = Math.cos(angle) * radius;
+          const scale = (1 + 0.2 * focus) * fit * 1000 / (1000 - z);
+          const opacity = 1 - smoothstep(0.7, edge);
+          const blur = 6 * smoothstep(0.35, edge);
+          card.style.transform = 'translate(-50%, -50%) translate3d(' + x + 'px, ' +
+            offset * 60 * fit + 'px, 0) scale(' + scale + ')';
+          card.style.opacity = opacity.toFixed(3);
+          card.style.filter = blur > 0.01 ? 'blur(' + blur.toFixed(2) + 'px)' : 'none';
+          card.style.zIndex = String(Math.round(1000 + z * 5));
+          card.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
         });
       };
-      this.paint();
+      const resize = () => {
+        const width = stage.clientWidth;
+        if (!width || !stage.clientHeight) return this.paint();
+        fit = Math.min(1, width / 320, stage.clientHeight / 600);
+        radius = Math.min(170, width * 0.34) * fit;
+        this.paint();
+      };
+      resize();
+      const sizes = window.ResizeObserver ? new ResizeObserver(resize) : undefined;
+      sizes?.observe(stage);
+      this.destroy.onDestroy(() => sizes?.disconnect());
       let frame = 0;
       let previous = 0;
       const tick = (time: number) => {
@@ -142,7 +191,7 @@ export class CampaignCasesComponent {
             this.position += distance * (1 - Math.exp(-12 * dt));
             this.paint();
           } else if (!this.hover && !this.paused()) {
-            this.position = this.target += (dt * 14) / this.angle;
+            this.position = this.target += dt * 0.55;
             this.paint();
           } else return;
           frame = requestAnimationFrame(tick);
@@ -160,7 +209,6 @@ export class CampaignCasesComponent {
       }
       const observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        if (visible) this.host.classList.add('entered');
         this.wake();
       });
       observer.observe(this.host);
@@ -176,7 +224,7 @@ export class CampaignCasesComponent {
 
   fallback(event: Event, i: number) {
     const image = event.target as HTMLImageElement;
-    const original = this.cases[i].coverImage.src;
+    const original = this.cases[i].original;
     if (image.src !== original) image.src = original;
     else image.hidden = true;
   }
@@ -213,7 +261,7 @@ export class CampaignCasesComponent {
   move(event: PointerEvent) {
     const drag = this.drag;
     if (!drag || drag.id !== event.pointerId) return;
-    const pitch = this.host.querySelector<HTMLElement>('.card')!.offsetWidth + 25;
+    const pitch = 100;
     const next = drag.start + (drag.x - event.clientX) / pitch;
     drag.velocity = (next - this.position) / Math.max(12, event.timeStamp - drag.time);
     drag.time = event.timeStamp;
@@ -226,8 +274,7 @@ export class CampaignCasesComponent {
     if (!drag || drag.id !== event.pointerId) return;
     this.drag = undefined;
     if (event.type === 'pointercancel') {
-      this.target = Math.round(this.position);
-      this.wake();
+      this.focusCard(Math.round(this.position));
       return;
     }
     const momentum =
