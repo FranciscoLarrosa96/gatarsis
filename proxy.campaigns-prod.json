@@ -1,0 +1,7 @@
+{
+  "/api/v1/campaigns/**": {
+    "target": "https://gatarsisback.onrender.com",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

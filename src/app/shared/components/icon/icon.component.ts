@@ -35,6 +35,7 @@ import {
   LucideTicket,
   LucideTrash2,
   LucideTrophy,
+  LucideUsers,
   LucideWalletCards,
   LucideX,
 } from '@lucide/angular';
@@ -74,6 +75,7 @@ export type IconName =
   | 'ticket'
   | 'wallet'
   | 'trophy'
+  | 'users'
   | 'plus'
   | 'x';
 
@@ -130,6 +132,7 @@ export class IconComponent {
     ticket: LucideTicket,
     wallet: LucideWalletCards,
     trophy: LucideTrophy,
+    users: LucideUsers,
     plus: LucidePlus,
     x: LucideX,
   };

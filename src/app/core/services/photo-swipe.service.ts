@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import type PhotoSwipe from 'photoswipe';
 
 import { RescueImage } from '../models/rescue-image.model';
 
@@ -6,7 +7,7 @@ import { RescueImage } from '../models/rescue-image.model';
 export class PhotoSwipeService {
   private readonly dimensions = new Map<string, Pick<RescueImage, 'width' | 'height'>>();
 
-  async open(images: readonly RescueImage[], index: number): Promise<void> {
+  async open(images: readonly RescueImage[], index: number, configure?: (viewer: PhotoSwipe) => void): Promise<void> {
     const { default: PhotoSwipe } = await import('photoswipe');
     const dataSource = await Promise.all(images.map((image) => this.withNaturalDimensions(image)));
     const gallery = new PhotoSwipe({
@@ -18,6 +19,7 @@ export class PhotoSwipeService {
       padding: { top: 24, bottom: 24, left: 24, right: 24 }
     });
 
+    configure?.(gallery);
     gallery.init();
   }
 

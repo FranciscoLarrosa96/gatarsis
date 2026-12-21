@@ -89,6 +89,10 @@ h2 {
   color: var(--mv-ink);
   border-color: var(--mv-line);
 }
+.btn-primary {
+  background: var(--mv-button);
+  color: var(--mv-button-ink);
+}
 .btn-sm {
   min-height: 2.65rem;
   padding: 0 1rem;
@@ -101,6 +105,9 @@ h2 {
 @media (hover: hover) {
   .btn-secondary:hover {
     border-color: var(--mv-accent);
+  }
+  .btn-primary:hover {
+    background: color-mix(in srgb, var(--mv-button) 88%, var(--mv-ink));
   }
 }
 .link {
@@ -789,40 +796,64 @@ h2 {
   color: var(--mv-muted);
   font-size: 1.04rem;
 }
-.facts {
+.reasons {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem 1.5rem;
-  margin: 0.25rem 0 0;
-}
-.facts div {
-  padding-top: 0.7rem;
+  gap: 1.1rem;
+  margin: 0.4rem 0 0;
+  padding: 1.4rem 0 0;
+  list-style: none;
   border-top: 1px solid var(--mv-line);
 }
-.facts dt {
-  margin-bottom: 0.2rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--mv-muted);
+.reasons li {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
 }
-.facts dd {
-  margin: 0;
-  font-weight: 700;
-  font-size: 0.95rem;
+.reason-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.6rem;
+  color: var(--mv-accent);
+  background: color-mix(in srgb, var(--mv-accent) 14%, transparent);
+}
+.reason-icon app-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.reasons div {
+  display: grid;
+  gap: 0.2rem;
+  padding-top: 0.1rem;
+}
+.reasons strong {
+  font-size: 1rem;
+}
+.reasons div span {
+  font-size: 0.9rem;
+  color: var(--mv-muted);
 }
 .why-copy > .link {
   justify-self: start;
 }
-.share {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.share-cta {
+  justify-content: center;
+  width: 100%;
 }
 .share-status {
   min-height: 1.4em;
-  margin: 0;
+  margin: -0.6rem 0 0;
   font-size: 0.88rem;
   color: var(--mv-muted);
+}
+.share-status:empty {
+  min-height: 0;
+  margin-top: -1.1rem;
+}
+.why-copy > .why-note {
+  font-size: 0.85rem;
 }
 @media (min-width: 900px) {
   .why {

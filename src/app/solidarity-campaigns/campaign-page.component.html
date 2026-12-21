@@ -329,41 +329,46 @@
       <div class="wrap why-grid">
         <app-campaign-cases />
         <div class="why-copy">
-          <h2 id="why-title">Por qué existe este mural</h2>
-          @for (paragraph of campaign.story; track $index) {
-            <p>{{ paragraph }}</p>
-          }
-          <dl class="facts">
-            <div>
-              <dt>Destino</dt>
-              <dd>{{ campaign.fundsPurpose }}</dd>
-            </div>
-            <div>
-              <dt>Qué suma el mural</dt>
-              <dd>Aportes confirmados vigentes, antes de comisiones</dd>
-            </div>
-            <div>
-              <dt>Después de la meta</dt>
-              <dd>{{ campaign.surplusPurpose }}</dd>
-            </div>
-            <div>
-              <dt>Alcance de la campaña</dt>
-              <dd>Buscamos reducir la deuda, sin garantizar que quede saldada</dd>
-            </div>
-          </dl>
-          <a class="link" routerLink="/donde-va-tu-ayuda">Conocé cómo usamos tu ayuda</a>
-          <div class="share">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="share(false)">
-              <app-icon name="share" class="btn-icon" /> Compartir
-            </button>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="share(true)">
-              <app-icon name="copy" class="btn-icon" /> Copiar enlace
-            </button>
-            <a class="btn btn-secondary btn-sm" [href]="whatsapp()" target="_blank" rel="noopener noreferrer"
-              >WhatsApp</a
-            >
-          </div>
+          <h2 id="why-title">Mucho más que un corazón.</h2>
+          <p>
+            Detrás de cada rescate hay una historia, cuidados, tratamientos y una nueva
+            oportunidad.
+          </p>
+          <p>
+            Hoy necesitamos de ustedes para reducir nuestra deuda veterinaria y poder seguir
+            diciendo que sí a quienes más nos necesitan.
+          </p>
+          <ul class="reasons">
+            <li>
+              <span class="reason-icon"><app-icon name="heart" /></span>
+              <div>
+                <strong>Un corazón, una oportunidad</strong>
+                <span>Con solo {{ money(campaign.unitAmountInCents, campaign.currency) }} podés formar parte del cambio.</span>
+              </div>
+            </li>
+            <li>
+              <span class="reason-icon"><app-icon name="users" /></span>
+              <div>
+                <strong>La fuerza de estar juntos</strong>
+                <span>Cada pequeño aporte nos acerca a un mismo deseo.</span>
+              </div>
+            </li>
+            <li>
+              <span class="reason-icon"><app-icon name="share" /></span>
+              <div>
+                <strong>Ayudanos a llegar más lejos</strong>
+                <span>Compartir esta campaña también es una forma de ayudar.</span>
+              </div>
+            </li>
+          </ul>
+          <a class="link" routerLink="/transparencia">Conocé nuestra deuda veterinaria</a>
+          <button type="button" class="btn btn-primary share-cta" (click)="share(false)">
+            <app-icon name="share" class="btn-icon" /> Compartir campaña
+          </button>
           <p class="share-status" role="status">{{ shareStatus() }}</p>
+          <p class="why-note">
+            El progreso del mural refleja los aportes confirmados vigentes, antes de comisiones.
+          </p>
         </div>
       </div>
     </section>

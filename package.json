@@ -4,6 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:prod-data": "ng serve --configuration campaign-prod-data",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

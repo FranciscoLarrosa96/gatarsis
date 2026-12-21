@@ -240,11 +240,6 @@ export class CampaignPageComponent {
     return { start, end, filled, size: Math.max(0, end - start + 1) };
   });
   protected readonly campaignUrl = new URL(this.env.path, this.document.baseURI).href;
-  protected readonly whatsapp = computed(
-    () =>
-      'https://wa.me/?text=' +
-      encodeURIComponent((this.detail()?.value?.title ?? 'Gatarsis') + ' ' + this.campaignUrl),
-  );
 
   constructor() {
     preventCampaignIndexing();

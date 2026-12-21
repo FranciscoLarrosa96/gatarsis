@@ -106,6 +106,10 @@
             "campaign-public-local": {
               "buildTarget": "rescatadosTandil:build:development",
               "proxyConfig": "proxy.campaigns.json"
+            },
+            "campaign-prod-data": {
+              "buildTarget": "rescatadosTandil:build:development",
+              "proxyConfig": "proxy.campaigns-prod.json"
             }
           },
           "defaultConfiguration": "development"
