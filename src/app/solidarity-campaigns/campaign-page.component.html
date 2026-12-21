@@ -310,18 +310,11 @@
     <section class="road" aria-labelledby="road-title">
       <div class="wrap road-inner">
         <h2 id="road-title">Camino a los {{ campaign.heartGoal }}</h2>
-        <ol class="milestones">
-          @for (stone of milestones(); track stone.target) {
-            <li [class.done]="stone.reached" [class.next]="stone.next">
-              <span class="mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path [attr.d]="heartPath" pathLength="1" /></svg>
-              </span>
-              <b>{{ stone.target }} corazones</b>
-              <span class="stone-label">{{ stone.label }}</span>
-              <span class="sr-only">{{ stone.reached ? 'Alcanzado' : 'Pendiente' }}</span>
-            </li>
-          }
-        </ol>
+        @if (progress()?.value; as current) {
+          <app-campaign-road [goal]="campaign.heartGoal" [hearts]="current.completedHearts" />
+        } @else {
+          <p>{{ progress()?.state === 'loading' ? 'Cargando el avance…' : 'Avance no disponible.' }}</p>
+        }
       </div>
     </section>
 

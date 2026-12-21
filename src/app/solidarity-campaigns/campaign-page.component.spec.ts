@@ -9,6 +9,7 @@ import {
   CampaignDetail,
   CampaignProgress,
 } from './campaign-api';
+import { roadMilestones } from './campaign-road.component';
 import { heartUnits } from './campaign-heart-mosaic.component';
 import { CampaignPageComponent } from './campaign-page.component';
 
@@ -120,6 +121,27 @@ describe('campaign living mural', () => {
       fixture.detectChanges();
     }
     expect(centered()).toBe(photos[0]);
+  });
+
+  it('uses round stops and merges the last half-step into the goal', () => {
+    expect(roadMilestones(850).map(s => s.target)).toEqual([100, 200, 300, 400, 500, 600, 700, 850]);
+    expect(roadMilestones(1000).map(s => s.target)).toEqual([200, 400, 600, 800, 1000]);
+    expect(roadMilestones(40).map(s => s.target)).toEqual([5, 10, 15, 20, 25, 30, 35, 40]);
+  });
+
+  it.each([
+    [0, 'Vamos por los primeros 100 corazones'],
+    [700, 'Faltan 150 corazones para llegar a 850'],
+    [849, 'Falta 1 corazón para llegar a 850'],
+    [850, '¡Meta cumplida!'],
+    [870, '¡Meta cumplida!'],
+  ] as const)('shows the next milestone at %i hearts', async (hearts, message) => {
+    const fixture = await render(hearts);
+    lastMuralRequest();
+    const road = fixture.nativeElement.querySelector('app-campaign-road');
+    expect(road.querySelector('p').textContent.replace(/\s+/g, ' ')).toContain(message);
+    expect(road.querySelectorAll('ol li')).toHaveLength(8);
+    expect(road.querySelectorAll('.wide .next')).toHaveLength(hearts < 850 ? 1 : 0);
   });
 
   it('places exactly the goal inside the heart, filling from the tip', () => {

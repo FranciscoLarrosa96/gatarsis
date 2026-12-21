@@ -38,14 +38,7 @@ import { CampaignArtComponent } from './campaign-art.component';
 import { CampaignDonationComponent } from './campaign-donation.component';
 import { HEART_PATH, HeartMosaicComponent } from './campaign-heart-mosaic.component';
 import { campaignMoney, preventCampaignIndexing } from './campaign-presentation';
-
-const milestoneLabels = [
-  'Los primeros latidos',
-  'Un cuarto del camino',
-  'Mitad de camino',
-  'Cada vez más cerca',
-  'Un deseo hecho realidad',
-];
+import { CampaignRoadComponent } from './campaign-road.component';
 
 type Result<T> =
   { state: 'loading' | 'error' | 'missing'; value: null } | { state: 'ready' | 'stale'; value: T };
@@ -73,6 +66,7 @@ function load<T>(request: Observable<T>): Observable<Result<T>> {
     HeartMosaicComponent,
     CampaignGoalBurstDirective,
     CampaignArtComponent,
+    CampaignRoadComponent,
     CampaignCasesComponent,
     IconComponent,
     LowerCasePipe,
@@ -159,23 +153,6 @@ export class CampaignPageComponent {
     const campaign = this.detail()?.value;
     const progress = this.progress()?.value;
     return !!campaign && !!progress && progress.completedHearts >= campaign.heartGoal;
-  });
-  protected readonly milestones = computed(() => {
-    const campaign = this.detail()?.value;
-    const hearts = this.progress()?.value?.completedHearts ?? 0;
-    if (!campaign) return [];
-    const targets = [
-      ...new Set(
-        [1 / 8, 1 / 4, 1 / 2, 3 / 4, 1].map((part) => Math.ceil(part * campaign.heartGoal)),
-      ),
-    ];
-    const next = targets.find((target) => hearts < target);
-    return targets.map((target, index) => ({
-      target,
-      label: milestoneLabels[index] ?? '',
-      reached: hearts >= target,
-      next: target === next,
-    }));
   });
   /** Bloques del mural principal: el último toma el tamaño que resta hasta la meta. */
   protected readonly blocks = computed(() => {

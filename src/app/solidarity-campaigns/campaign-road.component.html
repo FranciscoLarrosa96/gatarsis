@@ -1,0 +1,102 @@
+<p class="summary">
+  @if (hearts() === 0 && nextStone(); as first) {
+    Vamos por los <strong>primeros {{ number(first.target) }} corazones</strong>
+  } @else if (nextStone(); as next) {
+    @let left = next.target - hearts();
+    <strong>{{ left === 1 ? 'Falta 1 corazón' : 'Faltan ' + number(left) + ' corazones' }}</strong>
+    para llegar a <b>{{ number(next.target) }}</b>
+  } @else {
+    <strong>¡Meta cumplida!</strong> Ya sumamos {{ number(hearts()) }} corazones.
+  }
+</p>
+<ol class="sr-only">
+  @for (stone of stones(); track stone.target) {
+    <li [attr.aria-current]="stone.next ? 'step' : null">
+      {{ stone.target }} corazones, {{ stone.label }},
+      {{ stone.reached ? 'alcanzado' : 'pendiente' }}.
+    </li>
+  }
+</ol>
+@for (scene of scenes(); track scene.name) {
+  <div class="stage" [class]="scene.name" aria-hidden="true">
+    <svg [attr.viewBox]="'0 0 ' + scene.track.width + ' ' + scene.track.height">
+      <path class="base" [attr.d]="scene.track.d" />
+      <path
+        class="progress"
+        [attr.d]="scene.track.d"
+        pathLength="1000"
+        stroke-dasharray="1000 2000"
+        [attr.stroke-dashoffset]="1000 - shown() * 1000"
+        [attr.opacity]="shown() ? 1 : 0"
+      />
+    </svg>
+    @for (stone of scene.nodes; track stone.target; let last = $last) {
+      <div
+        class="stop"
+        [class.done]="shown() >= stone.target / goal()"
+        [class.next]="stone.next"
+        [class.finish]="last"
+        [style.left.%]="stone.x"
+        [style.top.%]="stone.y"
+      >
+        <span class="node">
+          <svg viewBox="0 0 24 24"><path [attr.d]="heartPath" /></svg>
+        </span>
+        <span class="label"
+          ><b>{{ number(stone.target) }}</b
+          ><small>{{ stone.label }}</small></span
+        >
+      </div>
+    }
+    <div class="cat" [style.left.%]="scene.cat[0]" [style.top.%]="scene.cat[1]">
+      <span class="bubble">{{ number(hearts()) }}</span>
+      <svg viewBox="0 0 88 68" fill="currentColor">
+        <path
+          class="tail"
+          d="M32 57C4 64 3 36 11 35C18 34 10 51 30 49"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+        <path d="M21 58Q16 39 35 33L57 34Q69 40 64 60Q63 66 58 65H27Q21 65 21 58Z" />
+        <path d="M35 62Q36 40 50 45Q58 47 57 62Z" fill="#f9f3ff" />
+        <path
+          d="M30 38L20 47L29 46L26 54L40 43M31 37Q48 43 63 36L62 44Q45 49 30 42Z"
+          fill="#9b78ed"
+        />
+        <circle cx="52" cy="46" r="3.4" fill="#ffcd75" />
+        <g class="head">
+          <path
+            d="M27 21L27 5Q27 1 31 3L43 11Q50 9 58 11L70 3Q74 1 74 6L73 22Q83 44 51 43Q19 44 27 21Z"
+          />
+          <path d="M31 16L31 8L38 13ZM63 13L70 8L69 16Z" fill="#f2a9c8" />
+          <g class="eyes" fill="white">
+            <ellipse cx="42" cy="26" rx="4" ry="5" />
+            <ellipse cx="63" cy="26" rx="4" ry="5" />
+            <g fill="currentColor">
+              <circle cx="43" cy="27" r="2.6" />
+              <circle cx="64" cy="27" r="2.6" />
+            </g>
+            <circle cx="44" cy="25" r="1" />
+            <circle cx="65" cy="25" r="1" />
+          </g>
+          <path d="M50 31H55L52.5 34Z" fill="#ffbece" />
+          <path
+            d="M48 34Q50 37 52.5 34Q55 37 57 34"
+            fill="none"
+            stroke="#fff"
+            stroke-linecap="round"
+          />
+          <path
+            d="M31 31L18 28M31 34L19 36M71 31L84 28M71 34L83 36"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </g>
+        <path d="M26 64Q26 56 33 57Q40 57 39 64ZM50 64Q50 56 57 57Q64 57 63 64Z" fill="#f9f3ff" />
+      </svg>
+    </div>
+  </div>
+}

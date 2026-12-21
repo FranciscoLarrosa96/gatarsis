@@ -686,92 +686,9 @@ h2 {
 .road {
   padding-block: 3.5rem;
 }
-.road-inner {
-  display: grid;
-  gap: 1.75rem;
-}
-.milestones {
-  position: relative;
-  display: grid;
-  gap: 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.milestones li {
-  display: grid;
-  grid-template-columns: 2.25rem 1fr;
-  column-gap: 0.9rem;
-  align-items: center;
-}
-.milestones li > b,
-.stone-label {
-  grid-column: 2;
-}
-.mark {
-  grid-row: span 2;
-  width: 2.25rem;
-  height: 2.25rem;
-}
-.mark svg {
-  width: 100%;
-  height: 100%;
-  fill: transparent;
-  stroke: var(--mv-line);
-  stroke-width: 1.6;
-  transition: fill 400ms ease-out;
-}
-.milestones li.done .mark svg {
-  fill: var(--mv-accent);
-  stroke: var(--mv-accent);
-}
-.milestones li.next .mark svg {
-  stroke: var(--mv-accent);
-  stroke-dasharray: 0.06 0.04;
-}
-.milestones b {
-  font: 800 1rem var(--mv-display);
-  font-variant-numeric: tabular-nums;
-}
-.stone-label {
-  font-size: 0.9rem;
-  color: var(--mv-muted);
-}
-.milestones li.next .stone-label::after {
-  content: ' · el próximo';
-  color: var(--mv-accent);
-  font-weight: 700;
-}
 @media (min-width: 900px) {
   .road {
-    padding-block: 5rem;
-  }
-  .milestones {
-    grid-template-columns: repeat(5, 1fr);
-    gap: 1rem;
-  }
-  .milestones::before {
-    content: '';
-    position: absolute;
-    top: 1.1rem;
-    left: 1.1rem;
-    right: 10%;
-    height: 2px;
-    background: var(--mv-line);
-  }
-  .milestones li {
-    position: relative;
-    grid-template-columns: 1fr;
-    row-gap: 0.5rem;
-    align-items: start;
-  }
-  .milestones li > b,
-  .stone-label {
-    grid-column: 1;
-  }
-  .mark {
-    grid-row: auto;
-    background: var(--mv-bg);
+    padding-block: 4rem;
   }
 }
 
