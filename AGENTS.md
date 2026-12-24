@@ -41,6 +41,12 @@
 - Marcá una tarea como completada solo tras implementarla y verificarla. Una funcionalidad se considera terminada al cumplir sus criterios de aceptación y registrar la evidencia.
 - Al cerrar cada fase, actualizá los documentos afectados, `tasks.md` e `implementation-status.md`. Dejá implementaciones, verificaciones, pendientes, decisiones abiertas y el próximo paso en el repositorio para que otro agente pueda continuar desde ahí.
 
+### Registro obligatorio de cada pase a producción
+
+- En cada pase a PROD de Gatarsis, incluso si cambia un solo repositorio, actualizá el [CHANGELOG.md central del backend](https://github.com/FranciscoLarrosa96/gatarsisBack/blob/main/specs/solidarity-campaigns/CHANGELOG.md) como parte de la entrega, sin esperar un pedido adicional.
+- Antes de publicar, identificá las revisiones activas y prepará el rollback. Después, verificá los commits efectivamente desplegados y registrá ambos bajo la misma versión. Indicá qué componente cambió, las revisiones anteriores y los pasos concretos para revertir y validar el resultado.
+- Guardá el registro en `main` de `gatarsisBack` y comprobá que esté disponible antes de dar por cerrada la entrega. Si falta acceso, dejá la entrada preparada e informá el pendiente. El commit que solo guarda el registro forma parte de esa misma entrega.
+
 ### Documentación compartida
 
 Las especificaciones que cruzan frontend y backend se mantienen en `specs/<funcionalidad>/` del repositorio `gatarsisBack`. Usá el [índice de especificaciones](docs/specs/README.md) para ubicar la fuente canónica. Actualizala desde el checkout backend cuando un cambio del frontend afecte requisitos, tareas, estado o contratos. Si solo tenés acceso al frontend, registrá la coordinación pendiente junto con el cambio y evitá introducir contratos divergentes.

@@ -2,6 +2,8 @@
 
 Las funcionalidades que involucran a ambos repositorios se documentan en `gatarsisBack/specs/`.
 
+Para cada pase a PROD, actualizá el [historial de versiones de Gatarsis](https://github.com/FranciscoLarrosa96/gatarsisBack/blob/main/specs/solidarity-campaigns/CHANGELOG.md) en el backend, incluso cuando solo se publique el frontend. La entrada reúne los commits de ambos repositorios y el procedimiento de rollback.
+
 | Funcionalidad | Fuente canónica |
 | --- | --- |
 | Campañas solidarias | `specs/solidarity-campaigns/README.md` en [gatarsisBack](https://github.com/FranciscoLarrosa96/gatarsisBack/tree/main/specs/solidarity-campaigns) |
