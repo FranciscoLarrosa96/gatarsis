@@ -12,6 +12,7 @@ import {
 import { CampaignRoadComponent, roadMilestones } from './campaign-road.component';
 import { heartUnits } from './campaign-heart-mosaic.component';
 import { CampaignPageComponent } from './campaign-page.component';
+import { litWindows, windowOrder } from './campaign-town.component';
 
 const apiBase = '/api/v1';
 const campaignPath = apiBase + '/campaigns/corazones';
@@ -214,6 +215,26 @@ describe('campaign living mural', () => {
     expect(positions.size).toBe(850);
     expect(units.every(({ x, y }) => positions.has(-x + ',' + y))).toBe(true);
     expect(units[0].y).toBeLessThanOrEqual(units[849].y);
+  });
+
+  it('lights one window per heart and keeps the same window for each position', () => {
+    expect(litWindows(850, 0)).toEqual({ total: 850, lit: 0 });
+    expect(litWindows(850, 118)).toEqual({ total: 850, lit: 118 });
+    expect(litWindows(850, 849)).toEqual({ total: 850, lit: 849 });
+    expect(litWindows(850, 875)).toEqual({ total: 850, lit: 850 });
+    expect(litWindows(5000, 2500)).toEqual({ total: 1200, lit: 600 });
+    for (let filled = 0; filled <= 850; filled++) expect(litWindows(850, filled).lit).toBe(filled);
+    const order = windowOrder(850);
+    expect(new Set(order).size).toBe(850);
+    expect(windowOrder(850)).toEqual(order);
+  });
+
+  it('keeps the town decorative behind the hero', async () => {
+    const fixture = await render(118);
+    lastMuralRequest();
+    const town = fixture.nativeElement.querySelector('.scene > app-campaign-town');
+    expect(town?.getAttribute('aria-hidden')).toBe('true');
+    expect(town?.querySelector('a, button, [tabindex]')).toBeNull();
   });
 
   it('derives blocks from the configuration and shows no activity or collective hearts', async () => {

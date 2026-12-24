@@ -122,7 +122,29 @@ h2 {
   text-underline-offset: 4px;
 }
 
-/* Hero con el mosaico */
+/* Hero con el mosaico, sobre el pueblo de campaign-town */
+.scene {
+  --dawn: 0%;
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 11rem;
+  --mv-muted: color-mix(in srgb, var(--color-text) 82%, var(--color-text-muted));
+}
+.scene app-heart-mosaic {
+  --mosaic-off: color-mix(in srgb, var(--color-accent) 27%, var(--color-surface-strong));
+}
+.scene app-heart-mosaic::before {
+  background: radial-gradient(closest-side, var(--color-accent), transparent);
+}
+.scene .btn-secondary {
+  background: color-mix(in srgb, var(--mv-bg) 60%, transparent);
+}
+:host-context(.dark) .hero h1 span {
+  color: color-mix(in srgb, #e6d9ff var(--dawn), var(--mv-accent));
+}
+.scene .goal-thanks {
+  color: var(--mv-ink);
+}
 .hero {
   display: grid;
   gap: 1.5rem;
@@ -298,8 +320,8 @@ h2 {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: 3rem;
     align-items: center;
-    min-height: calc(100dvh - 5rem);
-    padding-block: 1rem 3rem;
+    min-height: calc(100dvh - 4rem - 11rem);
+    padding-block: 1.5rem 1rem;
   }
   .hero h1 {
     font-size: clamp(4rem, 6.2vw, 6.2rem);

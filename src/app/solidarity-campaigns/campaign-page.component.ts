@@ -40,6 +40,7 @@ import { CampaignDonationComponent } from './campaign-donation.component';
 import { HEART_PATH, HeartMosaicComponent } from './campaign-heart-mosaic.component';
 import { campaignMoney, preventCampaignIndexing } from './campaign-presentation';
 import { CampaignRoadComponent } from './campaign-road.component';
+import { CampaignTownComponent } from './campaign-town.component';
 
 type Result<T> =
   { state: 'loading' | 'error' | 'missing'; value: null } | { state: 'ready' | 'stale'; value: T };
@@ -67,6 +68,7 @@ function load<T>(request: Observable<T>): Observable<Result<T>> {
     HeartMosaicComponent,
     CampaignGoalBurstDirective,
     CampaignArtComponent,
+    CampaignTownComponent,
     CampaignRoadComponent,
     CampaignCasesComponent,
     IconComponent,
@@ -133,6 +135,11 @@ export class CampaignPageComponent {
       switchMap(({ number }) => (number ? load(this.api.heart(number)) : of(null))),
     ),
   );
+  /** Ventana del pueblo que corresponde al corazón abierto. */
+  protected readonly highlightedPosition = computed(() => {
+    const heart = this.heart()?.value;
+    return heart?.status === 'CONFIRMED' && heart.section === 'MAIN' ? heart.position : null;
+  });
   protected readonly money = campaignMoney;
   protected readonly heartPath = HEART_PATH;
   protected readonly loadingCells = computed(() =>
