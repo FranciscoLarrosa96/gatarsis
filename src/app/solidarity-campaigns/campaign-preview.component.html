@@ -284,14 +284,6 @@
         <h2 id="donation-title" tabindex="-1">Dejá tu huella</h2>
         <p>Podés dejar unas palabras en el mural o aportar de forma anónima.</p>
         <form (submit)="continueRecognition($event)">
-          <label class="checkbox"
-            ><input
-              type="checkbox"
-              [checked]="anonymous()"
-              (change)="anonymous.set($any($event.target).checked)"
-            />
-            Donar de forma anónima</label
-          >
           @if (!anonymous()) {
             <label for="donor-name">Nombre o apodo (opcional)</label>
             <input
@@ -300,15 +292,15 @@
               maxlength="60"
               (input)="displayName.set($any($event.target).value)"
             />
-            <label class="checkbox"
-              ><input
-                type="checkbox"
-                [checked]="publishName()"
-                (change)="publishName.set($any($event.target).checked)"
-              />
-              Autorizo publicar mi nombre o apodo</label
-            >
           }
+          <label class="checkbox"
+            ><input
+              type="checkbox"
+              [checked]="anonymous()"
+              (change)="anonymous.set($any($event.target).checked)"
+            />
+            Donar de forma anónima</label
+          >
           <label for="dedication">Dedicatoria (opcional)</label>
           <textarea
             id="dedication"
@@ -321,14 +313,7 @@
           <small id="message-length"
             >{{ message().length }} / {{ campaign.messageMaxLength }} caracteres</small
           >
-          <label class="checkbox"
-            ><input
-              type="checkbox"
-              [checked]="publishMessage()"
-              (change)="publishMessage.set($any($event.target).checked)"
-            />
-            Autorizo publicar mi dedicatoria después de la moderación</label
-          >
+          <p class="help">Al confirmarse el aporte, el nombre y la dedicatoria que ingreses se publican en el mural.</p>
           <div class="actions dialog-actions">
             <button type="button" class="secondary" (click)="goTo('amount')">Volver</button>
             <button type="submit" class="primary">Revisar aporte</button>
@@ -349,16 +334,12 @@
           <div>
             <dt>Reconocimiento</dt>
             <dd>
-              {{
-                !anonymous() && publishName() && displayName().trim()
-                  ? displayName().trim()
-                  : 'Anónimo'
-              }}
+              {{ publicName() || 'Anónimo' }}
             </dd>
           </div>
-          @if (publishMessage() && message().trim()) {
+          @if (message().trim()) {
             <div>
-              <dt>Dedicatoria pendiente de moderación</dt>
+              <dt>Dedicatoria</dt>
               <dd>{{ message().trim() }}</dd>
             </div>
           }

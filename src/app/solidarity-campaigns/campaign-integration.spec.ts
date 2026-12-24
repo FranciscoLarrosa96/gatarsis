@@ -122,6 +122,46 @@ describe('campaign payment interface with controlled HTTP responses', () => {
     http.expectNone(apiBase + '/campaign-payments/checkout');
   });
 
+  it.each([false, true])('sends the dedication and respects the anonymous option (%s)', (anonymous) => {
+    configure();
+    const fixture = donation();
+    const host: HTMLElement = fixture.nativeElement;
+    const instance = fixture.componentInstance as unknown as {
+      go(stage: string): void;
+      submit(event: Event): void;
+    };
+    instance.go('recognition');
+    fixture.detectChanges();
+    const checkboxes = host.querySelectorAll<HTMLInputElement>('dialog input[type=checkbox]');
+    expect(checkboxes).toHaveLength(1);
+    expect(checkboxes[0].checked).toBe(false);
+    const name = host.querySelector<HTMLInputElement>('#campaign-donor')!;
+    name.value = ' Luna ';
+    name.dispatchEvent(new Event('input'));
+    if (anonymous) {
+      checkboxes[0].click();
+      fixture.detectChanges();
+      expect(host.querySelector('#campaign-donor')).toBeNull();
+    }
+    const message = host.querySelector<HTMLTextAreaElement>('#campaign-message')!;
+    message.value = ' Por más rescates. ';
+    message.dispatchEvent(new Event('input'));
+    instance.go('summary');
+    fixture.detectChanges();
+    expect(host.querySelector('.summary')?.textContent).toContain(anonymous ? 'Anónimo' : 'Luna');
+
+    instance.submit(new Event('submit'));
+    const intent = http.expectOne(apiBase + '/campaigns/corazones/donations');
+    expect(intent.request.body.recognition).toEqual({
+      anonymous,
+      displayName: anonymous ? undefined : 'Luna',
+      publishName: !anonymous,
+      message: 'Por más rescates.',
+      publishMessage: true,
+    });
+    intent.flush({}, { status: 503, statusText: 'Unavailable' });
+  });
+
   it('ignores a successful query-string return and displays confirmation only from the authenticated API', async () => {
     configure();
     sessionStorage.setItem(

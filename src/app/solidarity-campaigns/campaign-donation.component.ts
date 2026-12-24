@@ -38,9 +38,10 @@ export class CampaignDonationComponent {
   protected readonly quantity = signal('1');
   protected readonly name = signal('');
   protected readonly message = signal('');
-  protected readonly anonymous = signal(true);
-  protected readonly publishName = signal(false);
-  protected readonly publishMessage = signal(false);
+  protected readonly anonymous = signal(false);
+  protected readonly publicName = computed(() =>
+    this.anonymous() ? '' : this.name().trim(),
+  );
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly quote = signal<{ amountInCents: number; currency: string } | null>(null);
@@ -90,14 +91,16 @@ export class CampaignDonationComponent {
   protected submit(event: Event) {
     event.preventDefault();
     if (!this.enabled() || !this.valid() || !this.validRecognition() || this.busy()) return;
+    const displayName = this.publicName();
+    const message = this.message().trim();
     const body: CampaignIntent = {
       quantity: this.count(),
       recognition: {
-        anonymous: this.anonymous(),
-        displayName: this.anonymous() ? undefined : this.name().trim() || undefined,
-        publishName: !this.anonymous() && this.publishName(),
-        message: this.publishMessage() ? this.message().trim() || undefined : undefined,
-        publishMessage: this.publishMessage(),
+        anonymous: !displayName,
+        displayName: displayName || undefined,
+        publishName: !!displayName,
+        message: message || undefined,
+        publishMessage: !!message,
       },
     };
     const browser = this.document.defaultView;

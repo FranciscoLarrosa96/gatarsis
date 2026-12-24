@@ -114,17 +114,14 @@ describe('campaign preview', () => {
     },
   );
 
-  it('shows the authorized name and keeps the new dedication pending moderation', () => {
+  it('publishes the name and the plain-text dedication on a confirmed simulation', () => {
     press('Quiero sumar mi corazón');
     submitForm();
     const checkboxes = page.querySelectorAll<HTMLInputElement>('dialog input[type=checkbox]');
-    checkboxes[0].click();
-    fixture.detectChanges();
+    expect(checkboxes).toHaveLength(1);
+    expect(checkboxes[0].checked).toBe(false);
     setValue('#donor-name', 'Luna');
     setValue('#dedication', '<b>Mensaje de prueba</b>');
-    const consent = page.querySelectorAll<HTMLInputElement>('dialog input[type=checkbox]');
-    consent[1].click();
-    consent[2].click();
     submitForm();
     expect(page.querySelector('.summary')?.textContent).toContain('Luna');
     expect(page.querySelector('.summary')?.textContent).toContain('<b>Mensaje de prueba</b>');
@@ -132,7 +129,8 @@ describe('campaign preview', () => {
     press('Simular donación');
     press('Ver aporte en el mural');
     expect(page.querySelector('.heart-detail')?.textContent).toContain('Luna');
-    expect(page.querySelector('.heart-detail')?.textContent).not.toContain('Mensaje de prueba');
+    expect(page.querySelector('.heart-detail')?.textContent).toContain('<b>Mensaje de prueba</b>');
+    expect(page.querySelector('.heart-detail b')).toBeNull();
   });
 
   it('shares the campaign URL without a receipt or personal details', async () => {

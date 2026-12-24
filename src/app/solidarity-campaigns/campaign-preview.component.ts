@@ -134,9 +134,10 @@ export class CampaignPreviewComponent {
   );
   protected readonly displayName = signal('');
   protected readonly message = signal('');
-  protected readonly anonymous = signal(true);
-  protected readonly publishName = signal(false);
-  protected readonly publishMessage = signal(false);
+  protected readonly anonymous = signal(false);
+  protected readonly publicName = computed(() =>
+    this.anonymous() ? '' : this.displayName().trim(),
+  );
   protected readonly outcome = signal<PreviewOutcome>('CONFIRMED');
   protected readonly receipt = signal<PreviewActivity | null>(null);
   protected readonly shareStatus = signal('');
@@ -212,11 +213,9 @@ export class CampaignPreviewComponent {
 
   protected start(dialog: HTMLDialogElement): void {
     this.quantity.set('1');
-    this.anonymous.set(true);
+    this.anonymous.set(false);
     this.displayName.set('');
     this.message.set('');
-    this.publishName.set(false);
-    this.publishMessage.set(false);
     this.receipt.set(null);
     this.outcome.set('CONFIRMED');
     this.shareStatus.set('');
@@ -251,8 +250,8 @@ export class CampaignPreviewComponent {
       const donation: PreviewActivity = {
         from: this.completed() + 1,
         to: this.completed() + this.count(),
-        displayName:
-          !this.anonymous() && this.publishName() ? this.displayName().trim() : undefined,
+        displayName: this.publicName() || undefined,
+        message: this.message().trim() || undefined,
       };
       this.completed.set(donation.to);
       this.receipt.set(donation);
