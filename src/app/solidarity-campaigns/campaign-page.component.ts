@@ -10,7 +10,8 @@ import {
   signal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { Meta, Title } from '@angular/platform-browser';
+import { matchesCampaignCard, restoreCampaignSeo, showCampaignSeo } from './campaign-seo';
+import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   catchError,
@@ -219,46 +220,26 @@ export class CampaignPageComponent {
   protected readonly campaignUrl = new URL(this.env.path, this.document.baseURI).href;
 
   constructor() {
-    preventCampaignIndexing();
-    const title = inject(Title);
-    const meta = inject(Meta);
-    const previousTitle = title.getTitle();
-    const keys = [
-      'name="description"',
-      'property="og:title"',
-      'property="og:description"',
-      'property="og:url"',
-    ];
-    const previousTags = keys.map((key) => meta.getTag(key)?.content);
-    const existingCanonical = this.document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    const previousCanonicalUrl = existingCanonical?.href;
-    const canonical = existingCanonical ?? this.document.createElement('link');
-    canonical.rel = 'canonical';
-    canonical.href = this.campaignUrl;
-    if (!existingCanonical) this.document.head.append(canonical);
-    inject(DestroyRef).onDestroy(() => {
-      title.setTitle(previousTitle);
-      if (previousCanonicalUrl !== undefined) canonical.href = previousCanonicalUrl;
-      else canonical.remove();
-      keys.forEach((key, index) => {
-        const tag = meta.getTag(key);
-        if (!tag) return;
-        if (previousTags[index] === undefined) meta.removeTagElement(tag);
-        else tag.content = previousTags[index]!;
+    if (this.env.release) {
+      const meta = inject(Meta);
+      const originalRobots = meta.getTag('name="robots"')?.content;
+      inject(DestroyRef).onDestroy(() => {
+        restoreCampaignSeo(this.document);
+        if (originalRobots) meta.updateTag({ name: 'robots', content: originalRobots });
       });
-    });
-    effect(() => {
-      const campaign = this.detail()?.value;
-      if (this.env.release) {
-        meta.updateTag({ name: 'robots', content: campaign ? 'index, follow' : 'noindex, nofollow' });
-      }
-      if (!campaign) return;
-      title.setTitle(campaign.title + ' | Gatarsis');
-      meta.updateTag({ name: 'description', content: campaign.description });
-      meta.updateTag({ property: 'og:title', content: campaign.title });
-      meta.updateTag({ property: 'og:description', content: campaign.description });
-      meta.updateTag({ property: 'og:url', content: this.campaignUrl });
-    });
+      effect(() => {
+        const detail = this.detail();
+        if (!detail || detail.state === 'loading') return;
+        if (detail.value && matchesCampaignCard(detail.value)) {
+          showCampaignSeo(this.document);
+        } else {
+          restoreCampaignSeo(this.document);
+          meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+        }
+      });
+    } else {
+      preventCampaignIndexing();
+    }
     effect(() => {
       const campaign = this.detail()?.value;
       const progress = this.progress()?.value;
