@@ -9,7 +9,7 @@ import {
   CampaignDetail,
   CampaignProgress,
 } from './campaign-api';
-import { roadMilestones } from './campaign-road.component';
+import { CampaignRoadComponent, roadMilestones } from './campaign-road.component';
 import { heartUnits } from './campaign-heart-mosaic.component';
 import { CampaignPageComponent } from './campaign-page.component';
 
@@ -142,6 +142,68 @@ describe('campaign living mural', () => {
     expect(road.querySelector('p').textContent.replace(/\s+/g, ' ')).toContain(message);
     expect(road.querySelectorAll('ol li')).toHaveLength(8);
     expect(road.querySelectorAll('.wide .next')).toHaveLength(hearts < 850 ? 1 : 0);
+  });
+
+  it.each([
+    [40, null],
+    [100, '¡Llegamos a los 100!'],
+    [115, '¡Ya pasamos los 100!'],
+    [850, null],
+  ] as const)('keeps the last milestone written at %i hearts', async (hearts, message) => {
+    const fixture = await render(hearts);
+    lastMuralRequest();
+    const text = fixture.nativeElement.querySelector('app-campaign-road .milestone')?.textContent;
+    expect(text?.replace(/\s+/g, ' ').trim() ?? null).toBe(message);
+  });
+
+  describe('milestone celebration', () => {
+    const original = document.defaultView!.matchMedia;
+
+    function road(hearts: number, reduce: boolean) {
+      vi.useFakeTimers({
+        toFake: [
+          'setTimeout',
+          'clearTimeout',
+          'performance',
+          'requestAnimationFrame',
+          'cancelAnimationFrame',
+        ],
+      });
+      document.defaultView!.matchMedia = ((() => ({
+        matches: reduce,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      })) as unknown) as typeof window.matchMedia;
+      const fixture = TestBed.createComponent(CampaignRoadComponent);
+      fixture.componentRef.setInput('goal', 850);
+      fixture.componentRef.setInput('hearts', hearts);
+      fixture.detectChanges();
+      const partyAfter = (ms: number) => {
+        fixture.detectChanges();
+        vi.advanceTimersByTime(ms);
+        fixture.detectChanges();
+        return fixture.nativeElement.querySelector('.wide .burst')?.parentElement.dataset.target;
+      };
+      return { fixture, partyAfter };
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+      document.defaultView!.matchMedia = original;
+    });
+
+    it('celebrates only the last milestone, then the next one when it is crossed', () => {
+      const { fixture, partyAfter } = road(215, false);
+      expect(partyAfter(1700)).toBe('200');
+      expect(partyAfter(2300)).toBeUndefined();
+      fixture.componentRef.setInput('hearts', 301);
+      expect(partyAfter(1700)).toBe('300');
+    });
+
+    it('does not celebrate with reduced motion', () => {
+      const { partyAfter } = road(115, true);
+      expect(partyAfter(1700)).toBeUndefined();
+    });
   });
 
   it('places exactly the goal inside the heart, filling from the tip', () => {

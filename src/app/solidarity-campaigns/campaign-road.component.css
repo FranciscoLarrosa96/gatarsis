@@ -1,6 +1,7 @@
 :host {
   display: flow-root;
   --purple: var(--mv-button);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 .summary {
   text-wrap: balance;
@@ -13,6 +14,12 @@
 .summary b {
   color: var(--purple);
   font-weight: 800;
+}
+.milestone {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--mv-ink);
+  font: 800 1.35rem/1.2 var(--mv-display);
 }
 .sr-only {
   position: absolute;
@@ -80,7 +87,7 @@
 .done .node {
   background: var(--mv-accent);
 }
-.done svg {
+.done .node svg {
   fill: var(--mv-bg);
 }
 .finish .node {
@@ -99,6 +106,37 @@
   right: -1.35rem;
   top: 0.6rem;
   font-size: 0.65rem;
+}
+/* Festejo del hito */
+.burst {
+  position: absolute;
+  pointer-events: none;
+}
+.ring,
+.bit {
+  position: absolute;
+  opacity: 0;
+}
+.ring {
+  inset: -1.3rem;
+  border: 2px solid var(--mv-accent);
+  border-radius: 50%;
+  animation: ring 900ms var(--ease-out);
+}
+.ring + .ring {
+  animation-delay: 160ms;
+}
+.bit {
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  fill: var(--mv-accent);
+  animation: toss 1.9s both;
+}
+.bit:nth-child(3n) {
+  fill: #ec7fc0;
+}
+.bit:nth-child(5n) {
+  fill: #f5b83d;
 }
 .label {
   top: 2rem;
@@ -156,6 +194,15 @@
   background: inherit;
   transform: rotate(45deg);
 }
+.smile-eyes {
+  opacity: 0;
+}
+.party .eyes {
+  opacity: 0;
+}
+.party .smile-eyes {
+  opacity: 1;
+}
 .tail {
   transform-origin: 29px 54px;
   animation: wag 1.6s ease-in-out infinite alternate;
@@ -197,7 +244,79 @@
     transform: scale(1.04);
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .done .node {
+    animation: pop 420ms var(--ease-out);
+  }
+  .party > svg {
+    transform-origin: 50% 100%;
+    animation: hop 620ms 2;
+  }
+  .party .bubble {
+    animation: cheer 620ms 2;
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 0.8;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+/* Sube con impulso y cae: la gravedad justifica la curva de entrada en la bajada. */
+@keyframes toss {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+    animation-timing-function: var(--ease-out);
+  }
+  8% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 4rem)) rotate(calc(var(--turn) * 2.5));
+  }
+}
+@keyframes pop {
+  45% {
+    transform: translate(-50%, -50%) scale(1.22);
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: scale(1.06, 0.92);
+    animation-timing-function: var(--ease-out);
+  }
+  45% {
+    transform: translateY(-1.5rem) scale(0.97, 1.04);
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes cheer {
+  0%,
+  100% {
+    transform: translateX(-50%);
+    animation-timing-function: var(--ease-out);
+  }
+  45% {
+    transform: translate(-50%, -1.7rem) scale(1.12);
+    animation-timing-function: ease-in;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
   .tail,
   .eyes,
   .next svg {
@@ -224,6 +343,9 @@
     width: min(40vw, 12rem);
     text-align: left;
     transform: translateY(-50%);
+  }
+  .burst {
+    scale: 0.7;
   }
   .finish .node::after,
   .finish .node::before {

@@ -3,6 +3,12 @@
     Vamos por los <strong>primeros {{ number(first.target) }} corazones</strong>
   } @else if (nextStone(); as next) {
     @let left = next.target - hearts();
+    @if (lastReached(); as last) {
+      <span class="milestone"
+        >{{ last.target === hearts() ? '¡Llegamos a los' : '¡Ya pasamos los' }}
+        {{ number(last.target) }}!</span
+      >
+    }
     <strong>{{ left === 1 ? 'Falta 1 corazón' : 'Faltan ' + number(left) + ' corazones' }}</strong>
     para llegar a <b>{{ number(next.target) }}</b>
   } @else {
@@ -33,12 +39,32 @@
     @for (stone of scene.nodes; track stone.target; let last = $last) {
       <div
         class="stop"
+        [attr.data-target]="stone.target"
         [class.done]="shown() >= stone.target / goal()"
         [class.next]="stone.next"
         [class.finish]="last"
         [style.left.%]="stone.x"
         [style.top.%]="stone.y"
       >
+        @if (celebrating() === stone.target) {
+          <span class="burst">
+            <i class="ring"></i>
+            <i class="ring"></i>
+            @for (bit of confetti; track $index) {
+              <svg
+                class="bit"
+                viewBox="0 0 24 24"
+                [style.--x]="bit.x"
+                [style.--y]="bit.y"
+                [style.--turn]="bit.turn"
+                [style.width]="bit.size"
+                [style.animation-delay]="bit.delay"
+              >
+                <path [attr.d]="heartPath" />
+              </svg>
+            }
+          </span>
+        }
         <span class="node">
           <svg viewBox="0 0 24 24"><path [attr.d]="heartPath" /></svg>
         </span>
@@ -48,7 +74,11 @@
         >
       </div>
     }
-    <div class="cat" [style.left.%]="scene.cat[0]" [style.top.%]="scene.cat[1]">
+    <div
+      class="cat"
+      [class.party]="celebrating() !== null"
+      [style.left.%]="scene.cat[0]" [style.top.%]="scene.cat[1]"
+    >
       <span class="bubble">{{ number(hearts()) }}</span>
       <svg viewBox="0 0 88 68" fill="currentColor">
         <path
@@ -81,6 +111,14 @@
             <circle cx="44" cy="25" r="1" />
             <circle cx="65" cy="25" r="1" />
           </g>
+          <path
+            class="smile-eyes"
+            d="M38 28Q42 22 46 28M59 28Q63 22 67 28"
+            fill="none"
+            stroke="#fff"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
           <path d="M50 31H55L52.5 34Z" fill="#ffbece" />
           <path
             d="M48 34Q50 37 52.5 34Q55 37 57 34"

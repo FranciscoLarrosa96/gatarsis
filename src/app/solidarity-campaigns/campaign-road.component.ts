@@ -89,6 +89,21 @@ function track(width: number, height: number, curve: (t: number) => [number, num
   return { width, height, d, at };
 }
 
+/** Corazones del festejo: se abren en abanico hacia arriba, a distancias alternadas. */
+const confetti = Array.from({ length: 18 }, (_, i) => {
+  const angle = Math.PI * (1.08 - (1.16 * i) / 17);
+  const reach = [8.5, 5.5, 7][i % 3];
+  return {
+    x: (Math.cos(angle) * reach).toFixed(2) + 'rem',
+    y: (-Math.sin(angle) * reach).toFixed(2) + 'rem',
+    turn: (i % 2 ? 1 : -1) * (20 + (i % 4) * 12) + 'deg',
+    size: [1.15, 0.7, 0.9][i % 3] + 'rem',
+    delay: (i % 4) * 40 + 'ms',
+  };
+});
+/** Cubre la partícula más demorada antes de retirar el festejo del DOM. */
+const celebrationMs = 2200;
+
 const wide = track(1000, 110, (t) => [45 + t * 910, 55 + 31 * Math.sin(t * Math.PI * 4)]);
 
 @Component({
@@ -107,7 +122,12 @@ export class CampaignRoadComponent {
   /** Fracción del camino dibujada; se anima hasta el progreso real al entrar en pantalla. */
   protected readonly shown = signal(0);
   private readonly visible = signal(false);
+  /** Hito que se está festejando, o null. */
+  protected readonly celebrating = signal<number | null>(null);
+  protected readonly confetti = confetti;
   private frame = 0;
+  private celebration?: ReturnType<typeof setTimeout>;
+  private milestoneObserver?: IntersectionObserver;
 
   private readonly ratio = computed(() =>
     this.goal() > 0 ? Math.min(1, this.hearts() / this.goal()) : 0,
@@ -122,6 +142,9 @@ export class CampaignRoadComponent {
       next: stone === next,
     }));
   });
+  protected readonly lastReached = computed(() =>
+    this.stones().filter((stone) => stone.reached).at(-1),
+  );
   protected readonly nextStone = computed(() => this.stones().find((stone) => stone.next));
 
   private readonly layouts = computed(() => {
@@ -150,7 +173,10 @@ export class CampaignRoadComponent {
 
   constructor() {
     const destroy = inject(DestroyRef);
-    destroy.onDestroy(() => this.stopAnimation());
+    destroy.onDestroy(() => {
+      this.stopAnimation();
+      this.stopCelebration();
+    });
     afterNextRender(() => {
       if (typeof IntersectionObserver === 'undefined') {
         this.visible.set(true);
@@ -184,6 +210,38 @@ export class CampaignRoadComponent {
     this.frame = 0;
   }
 
+  private stopCelebration() {
+    clearTimeout(this.celebration);
+    this.milestoneObserver?.disconnect();
+    this.celebrating.set(null);
+  }
+
+  /** Espera a que el hito esté a la vista: en mobile el camino es más alto que la pantalla. */
+  private celebrate(target: number) {
+    this.stopCelebration();
+    const start = () => {
+      this.celebrating.set(target);
+      this.celebration = setTimeout(() => this.celebrating.set(null), celebrationMs);
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      start();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        start();
+      },
+      { threshold: 1, rootMargin: '-10% 0px -15% 0px' },
+    );
+    this.milestoneObserver = observer;
+    // Hay un nodo por disposición; el que está oculto nunca intersecta.
+    this.host
+      .querySelectorAll(`[data-target="${target}"] .node`)
+      .forEach((node) => observer.observe(node));
+  }
+
   private animateTo(target: number) {
     this.stopAnimation();
     const from = this.shown();
@@ -193,11 +251,18 @@ export class CampaignRoadComponent {
       this.shown.set(target);
       return;
     }
+    const milestone = this.lastReached()?.target ?? 0;
+    const crossing = milestone / this.goal();
+    let pending = from < crossing;
     const start = performance.now();
     const duration = 1600;
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       this.shown.set(t === 1 ? target : from + (target - from) * (1 - (1 - t) ** 3));
+      if (pending && this.shown() >= crossing) {
+        pending = false;
+        this.celebrate(milestone);
+      }
       if (t < 1) this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);
