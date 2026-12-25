@@ -537,7 +537,7 @@
               {{
                 item.recognition.publishMessage
                   ? labels[item.moderation]
-                  : 'Sin autorización de publicación'
+                  : 'Sin dedicatoria'
               }}
             </dd>
           </div>
@@ -579,6 +579,15 @@
               (click)="open(operation, { type: 'adjust', donation: item })"
             >
               Registrar ajuste confirmado
+            </button>
+          }
+          @if (item.origin === 'MANUAL') {
+            <button
+              class="button button-secondary"
+              type="button"
+              (click)="open(operation, { type: 'dedication', donation: item })"
+            >
+              {{ item.recognition.message ? 'Editar dedicatoria' : 'Agregar dedicatoria' }}
             </button>
           }
           @if (item.recognition.publishMessage && item.recognition.message) {
@@ -679,30 +688,40 @@
               >Obligatoria para transferencia. Si ya existe, revisá el aporte registrado.</small
             ></label
           >
-          <label>Nombre o apodo opcional<input name="displayName" maxlength="60" /></label>
-          <label class="campaign-check"
-            ><input name="anonymous" type="checkbox" checked />Aporte anónimo</label
-          >
-          <label class="campaign-check"
-            ><input name="publishName" type="checkbox" />El donante autorizó publicar el
-            nombre</label
+          <label
+            >Nombre o apodo opcional<input name="displayName" maxlength="60" /><small
+              >Si lo dejás vacío, el aporte queda anónimo.</small
+            ></label
           >
           <label
-            >Dedicatoria opcional<textarea name="message" maxlength="500" rows="2"></textarea>
+            >Dedicatoria opcional<textarea name="message" maxlength="500" rows="3"></textarea>
           </label>
-          <label class="campaign-check"
-            ><input name="publishMessage" type="checkbox" />El donante autorizó publicar la
-            dedicatoria después de moderarla</label
-          >
-          <label class="campaign-check"
-            ><input name="verified" type="checkbox" required />Confirmo que recibimos este importe
-            por el medio indicado y que el aporte no está registrado.</label
-          >
+          <p>El nombre y la dedicatoria que escribas se publican en el mural.</p>
           @if (manualSummary(); as summary) {
-            <p id="manual-summary" tabindex="-1">
-              <strong>{{ summary.amount }}</strong> · {{ summary.method }}
-            </p>
+            <div id="manual-summary" tabindex="-1">
+              <p>
+                <strong>{{ summary.amount }}</strong> · {{ summary.method }}
+              </p>
+              <p>Nombre: {{ summary.name || 'Anónimo' }}</p>
+              <p>Dedicatoria: {{ summary.message || 'Sin dedicatoria' }}</p>
+              <p>Al confirmar, registrás que ya recibimos este importe.</p>
+            </div>
           }
+        }
+        @case ('dedication') {
+          <h2 id="campaign-dialog-title" tabindex="-1">
+            {{ current.donation.recognition.message ? 'Editar dedicatoria' : 'Agregar dedicatoria' }}
+          </h2>
+          <p>Se publica en el mural al guardar. El importe, los corazones y el nombre no cambian.</p>
+          <label
+            >Dedicatoria<textarea
+              name="message"
+              maxlength="500"
+              rows="5"
+              required
+              [value]="current.donation.recognition.message ?? ''"
+            ></textarea>
+          </label>
         }
         @case ('adjust') {
           <h2 id="campaign-dialog-title" tabindex="-1">Registrar ajuste externo confirmado</h2>

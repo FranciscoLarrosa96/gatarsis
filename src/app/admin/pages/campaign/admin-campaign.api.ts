@@ -168,6 +168,9 @@ export class AdminCampaignApi {
   moderate(id: string, donationId: string, status: 'APPROVED' | 'HIDDEN') {
     return this.post(id, '/donations/' + donationId + '/moderation', { status });
   }
+  dedicate(id: string, donationId: string, message: string) {
+    return this.post(id, '/donations/' + donationId + '/dedication', { message });
+  }
   withdrawName(id: string, donationId: string) {
     return this.post(id, '/donations/' + donationId + '/recognition/withdraw-name', {});
   }

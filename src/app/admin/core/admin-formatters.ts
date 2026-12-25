@@ -83,6 +83,7 @@ export function auditActionLabel(action: string): string {
       RAFFLE_DRAWN: 'Ganador registrado',
       CAMPAIGN_STATE_CHANGED: 'Estado de campaña actualizado',
       CAMPAIGN_DEDICATION_MODERATED: 'Dedicatoria moderada',
+      CAMPAIGN_DEDICATION_EDITED: 'Dedicatoria editada',
       CAMPAIGN_PUBLIC_NAME_WITHDRAWN: 'Nombre público retirado',
     }[action] ?? action
   );

@@ -27,6 +27,7 @@ import {
 type Tab = 'summary' | 'donations' | 'moderation' | 'journal';
 type Dialog =
   | { type: 'manual' }
+  | { type: 'dedication'; donation: Donation }
   | { type: 'adjust'; donation: Donation }
   | { type: 'reconcile'; entry: Entry }
   | { type: 'action'; title: string; description: string; run: () => Observable<unknown> };
@@ -89,7 +90,12 @@ export class AdminCampaignComponent {
   protected readonly notice = signal('');
   protected readonly dialogError = signal('');
   protected readonly dialog = signal<Dialog | null>(null);
-  protected readonly manualSummary = signal<{ amount: string; method: string } | null>(null);
+  protected readonly manualSummary = signal<{
+    amount: string;
+    method: string;
+    name: string;
+    message: string;
+  } | null>(null);
   protected readonly methods: Record<Method, string> = {
     TRANSFER: 'Transferencia',
     CASH: 'Efectivo',
@@ -276,7 +282,20 @@ export class AdminCampaignComponent {
     const data = new FormData(event.currentTarget as HTMLFormElement);
     const field = (name: string) => String(data.get(name) ?? '').trim();
     const checked = (name: string) => data.has(name);
-    if (!checked('verified')) {
+    if (dialog.type === 'dedication') {
+      const message = field('message');
+      if (!message) {
+        this.dialogError.set('Escribí la dedicatoria.');
+        return;
+      }
+      this.execute(
+        element,
+        this.api.dedicate(campaign.id, dialog.donation.id, message),
+        'Dedicatoria guardada. Ya se ve en los corazones vigentes del mural.',
+      );
+      return;
+    }
+    if (dialog.type !== 'manual' && !checked('verified')) {
       this.dialogError.set('Confirmá la evidencia de la operación.');
       return;
     }
@@ -353,23 +372,29 @@ export class AdminCampaignComponent {
       );
       return;
     }
+    const displayName = field('displayName');
+    const message = field('message');
     if (!this.manualSummary()) {
-      this.manualSummary.set({ amount: this.money(amountInCents), method: this.methods[method] });
+      this.manualSummary.set({
+        amount: this.money(amountInCents),
+        method: this.methods[method],
+        name: displayName,
+        message,
+      });
       requestAnimationFrame(() => element.querySelector<HTMLElement>('#manual-summary')?.focus());
       return;
     }
-    const anonymous = checked('anonymous');
     const body = {
       amountInCents,
       method,
       occurredAt,
       reference: reference || undefined,
       recognition: {
-        anonymous,
-        displayName: field('displayName') || undefined,
-        publishName: !anonymous && checked('publishName'),
-        message: field('message') || undefined,
-        publishMessage: checked('publishMessage'),
+        anonymous: !displayName,
+        displayName: displayName || undefined,
+        publishName: !!displayName,
+        message: message || undefined,
+        publishMessage: !!message,
       },
     };
     this.execute(
